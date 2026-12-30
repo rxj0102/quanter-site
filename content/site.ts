@@ -23,6 +23,11 @@ export interface Study {
   limit: string;
   figure?: string; // caption for the main chart, shown only with figureSrc
   figureSrc?: string; // image under /public, taken from the repository's own output
+  why?: string; // case study pages: the reason this question was picked
+  problems?: { title: string; text: string }[]; // what went wrong and what was done about it
+  tables?: { caption: string; head: string[]; rows: string[][] }[]; // copied from the repository README
+  extraFigures?: { src: string; caption: string }[];
+  next?: string[]; // what would be tested next
   repo: string; // repository name shown on the memo page
   repoHref: string; // link to the repository
   notebook: string;
@@ -31,38 +36,78 @@ export interface Study {
 
 export const studies: Study[] = [
   {
-    slug: "behavioral-signals-cross-section",
-    tag: "Behavioral asset pricing",
-    title: "Behavioral signals in the cross-section of returns",
+    slug: "ml-views-multi-asset",
+    tag: "Strategy case study",
+    title: "A machine learning strategy that lost to equal weight",
     question:
-      "Do six behavioral signals, from lottery preference to the disposition effect, predict S&P 500 stock returns after costs, and do they hold up in a holdout that was locked before any test?",
-    status: "In progress",
-    updated: "2026-11-15",
-    data: "Free data only: point-in-time S&P 500 membership rebuilt from the public change log, daily prices from Yahoo Finance, and Ken French factors. Development window 2005-01-03 to 2022, with a holdout from 2023-01-03 that the engine refuses to read.",
-    method: "Six signals with signs locked before any real data was loaded: MAX lottery demand, 52-week-high anchoring, short-term reversal, capital gains overhang, realized skewness and abnormal volume. Quintile long-short portfolios rebalanced every 21 trading days, a deflated Sharpe ratio that counts every registered trial, and a comparison of mean-variance, risk parity and HRP weighting.",
-    result: "Two findings, both negative. First, the free data cannot carry the stock-level test: 250 of 867 historical index members have no price history, and 39 percent of index member days are missing in 2005 (9 percent in 2022), so the gate on stock-level results stays shut. Second, on published portfolios built from the full CRSP universe, none of the four testable locked signs is confirmed over 2005 to 2022 (largest t = 1.73), although three of the four were significant before 2005.",
-    limit: "Yahoo Finance has no delisted tickers, so free price data biases every return estimate upward. The repo applies an assumed delisting loss and reports a sensitivity grid, but the true missing prices cannot be recovered from free sources.",
-    repo: "sentinel",
-    repoHref: `${GITHUB}/sentinel`,
-    notebook: "docs/hypotheses.md (pre-registration) and docs/REAL_DATA_GATE.md",
-    command: "make all",
-  },
-  {
-    slug: "regime-aware-volatility",
-    tag: "Volatility",
-    title: "Can machine learning beat HAR at forecasting volatility?",
-    question: "Do lasso, random forest and gradient boosting forecast US equity variance better out of sample than the HAR model, given the same information plus the VIX and a leverage term?",
+      "In a 13 asset portfolio, does a machine learning return forecast add anything over equal weight once it is tested on 30 years of data with realistic costs?",
     status: "Published",
-    updated: "2026-11-15",
-    data: "Free open data: daily US market total return from the Ken French library and VIX from FRED, 1990-01-02 to 2026-09-30. Every model is refitted each January on earlier data only; forecasts run from 2000 (6725 out-of-sample days).",
-    method: "Target: the mean squared daily return over the next 1, 5 or 22 days, which never overlaps the inputs. Eleven models: no change, EWMA, GARCH, GJR-GARCH, a VIX regression, HAR, HAR with VIX and leverage, lasso, random forest, gradient boosting and a blend. Compared with QLIKE and squared error, Diebold-Mariano tests against HAR with Newey-West errors.",
-    result: "Sometimes, and it is the wrong comparison. A random forest has lower QLIKE loss than HAR at 1 and 5 days (t = -5.7 and -2.9) but not at 22 days and not under squared error. Gradient boosting has a higher QLIKE loss than HAR at every horizon. GJR-GARCH, an older model in which falling prices raise variance more than rising ones, beats HAR at 1 and 5 days (t = -6.7 and -4.7), and no machine-learning model is significantly better than it at any horizon.",
-    limit: "One asset. Squared daily returns are a noisy proxy for variance; free intraday history is not available. The forecast floor rule was changed once after a first run and the comparison against GJR-GARCH was added after seeing the results; both are disclosed in the repository. An earlier version of this study used a target that overlapped its inputs and reported HAR as the winner.",
-    figure: "QLIKE loss of each model relative to HAR at the three horizons",
-    repo: "Volatility-Forecast-HAR",
-    repoHref: `${GITHUB}/Volatility-Forecast-HAR`,
+    updated: "2026-12-30",
+    why: "Machine learning is easy to make look good in a portfolio backtest, because the assets, the optimiser and the costs often change along with the forecast. I wanted a test the model could lose. Every portfolio here shares the same assets, rebalance dates, risk estimate, optimiser and costs. Only the forecast differs, so any gap comes from the forecast.",
+    data: "Free data with no API key: Ken French library and FRED series standing in for 13 equity, sector, bond and oil ETFs, daily from July 1990. The first 60 months train the first model. The test runs from October 1996 to September 2026, which is 361 monthly rebalances.",
+    method: "One pooled model for all assets, ridge and gradient boosting averaged, on 18 technical features. It is refitted every month on past data only. The scores enter a Black-Litterman model that starts from equal weight, followed by a long-only optimiser with a 30% cap per asset. Trades cost 8 to 15 basis points per side. Settings were fixed before the 30 year run.",
+    result: "No. After costs the machine learning portfolio had a Sharpe ratio of 0.56 against 0.60 for equal weight, and the gap is not significant (p = 0.63). The model does rank assets better than chance (rank IC 0.052, t = 2.4), and before costs its Sharpe was 0.68. Trading 6.7 times its capital a year used up that gain, and almost all of the skill came before 2010.",
+    limit: "The series are stand-ins, not tradable funds: oil has no futures roll and the corporate bond series ignores defaults. Costs from the ETF era are applied to the 1990s. Nine of the 13 assets are equities, and a long-only portfolio can use only part of a ranking. Thirty years still cannot separate a small positive edge from a small negative one.",
+    problems: [
+      {
+        title: "The first version could not have worked",
+        text: "It trained a separate model for each asset on about 24 independent observations and tested on three years. I pooled the assets into one model, which raised the training set to between 754 and 5,460 asset-months, and made the test ten times longer. I also removed the regime switch and the GARCH model, because the evidence could not support their extra thresholds.",
+      },
+      {
+        title: "Trading costs erased the edge",
+        text: "The model changes its mind quickly, so I tested moving only a quarter of the way to each new target. Turnover fell from 6.7 to 1.6 times a year and the Sharpe ratio rose to 0.59. Equal weight still came out ahead. This check was added after the main result, so I treat it as an explanation and not as new evidence.",
+      },
+      {
+        title: "A good average hid a dead signal",
+        text: "The 30 year average IC looks healthy. Split by period, it was 0.10 in 1996-2006 and 0.13 in 2007-2009, then 0.02 in 2010-2019 and -0.01 since 2020.",
+      },
+      {
+        title: "Some of my own statistics were wrong",
+        text: "An earlier version reported t-statistics near 100 from overlapping windows and used a mislabelled Deflated Sharpe Ratio. I deleted the first, corrected the second, and listed both in the repository.",
+      },
+    ],
+    tables: [
+      {
+        caption: "After costs, October 1996 to September 2026. Sharpe ratios are in excess of Treasury bills.",
+        head: ["Portfolio", "Excess return", "Volatility", "Sharpe", "Max drawdown", "Turnover a year"],
+        rows: [
+          ["Equal weight", "8.2%", "13.7%", "0.60", "-44%", "0.2x"],
+          ["Inverse volatility", "6.6%", "9.2%", "0.72", "-28%", "0.4x"],
+          ["Momentum", "8.3%", "15.3%", "0.54", "-42%", "2.6x"],
+          ["Machine learning", "6.9%", "12.3%", "0.56", "-36%", "6.7x"],
+        ],
+      },
+      {
+        caption: "Sharpe ratio when the cost assumption changes.",
+        head: ["Costs", "Equal weight", "Momentum", "Machine learning"],
+        rows: [
+          ["None", "0.60", "0.58", "0.68"],
+          ["Base case", "0.60", "0.54", "0.56"],
+          ["Double", "0.59", "0.51", "0.44"],
+        ],
+      },
+      {
+        caption: "The same test split by period.",
+        head: ["Measure", "1996-2006", "2007-2009", "2010-2019", "2020-2026"],
+        rows: [
+          ["Sharpe, equal weight", "0.64", "0.03", "0.87", "0.63"],
+          ["Sharpe, machine learning", "0.69", "0.14", "0.79", "0.42"],
+          ["Mean IC, machine learning", "0.102", "0.126", "0.016", "-0.006"],
+        ],
+      },
+    ],
+    figure: "Growth of 1 in excess of Treasury bills, after costs",
+    figureSrc: "/alpha-engine/cumulative_excess.png",
+    extraFigures: [{ src: "/alpha-engine/rolling_ic.png", caption: "Forecast skill over time: 36 month average rank IC" }],
+    next: [
+      "Test the same scores in a long-short portfolio, which can use the whole ranking.",
+      "Split the results by market regime, with the regime rule fixed before looking.",
+      "Choose a turnover rule in advance and test it on data this study has not touched.",
+    ],
+    repo: "Alpha-Engine",
+    repoHref: `${GITHUB}/Alpha-Engine`,
     notebook: "scripts/reproduce.py",
-    command: "pip install -r requirements.txt && python scripts/reproduce.py",
+    command: "uv sync && uv run python scripts/reproduce.py",
   },
   {
     slug: "vix-premium-and-spy-surface",
@@ -79,13 +124,44 @@ export const studies: Study[] = [
     repo: "options-vol-surface",
     repoHref: `${GITHUB}/options-vol-surface`,
     notebook: "scripts/reproduce.py",
-    command: "uv sync && uv run python scripts/reproduce.py",
-  },
+    command: "uv sync && uv run python scripts/reproduce.py",  },
+  {
+    slug: "regime-aware-volatility",
+    tag: "Volatility",
+    title: "Can machine learning beat HAR at forecasting volatility?",
+    question: "Do lasso, random forest and gradient boosting forecast US equity variance better out of sample than the HAR model, given the same information plus the VIX and a leverage term?",
+    status: "Published",
+    updated: "2026-11-15",
+    data: "Free open data: daily US market total return from the Ken French library and VIX from FRED, 1990-01-02 to 2026-09-30. Every model is refitted each January on earlier data only; forecasts run from 2000 (6725 out-of-sample days).",
+    method: "Target: the mean squared daily return over the next 1, 5 or 22 days, which never overlaps the inputs. Eleven models: no change, EWMA, GARCH, GJR-GARCH, a VIX regression, HAR, HAR with VIX and leverage, lasso, random forest, gradient boosting and a blend. Compared with QLIKE and squared error, Diebold-Mariano tests against HAR with Newey-West errors.",
+    result: "Sometimes, and it is the wrong comparison. A random forest has lower QLIKE loss than HAR at 1 and 5 days (t = -5.7 and -2.9) but not at 22 days and not under squared error. Gradient boosting has a higher QLIKE loss than HAR at every horizon. GJR-GARCH, an older model in which falling prices raise variance more than rising ones, beats HAR at 1 and 5 days (t = -6.7 and -4.7), and no machine-learning model is significantly better than it at any horizon.",
+    limit: "One asset. Squared daily returns are a noisy proxy for variance; free intraday history is not available. The forecast floor rule was changed once after a first run and the comparison against GJR-GARCH was added after seeing the results; both are disclosed in the repository. An earlier version of this study used a target that overlapped its inputs and reported HAR as the winner.",
+    figure: "QLIKE loss of each model relative to HAR at the three horizons",
+    repo: "Volatility-Forecast-HAR",
+    repoHref: `${GITHUB}/Volatility-Forecast-HAR`,
+    notebook: "scripts/reproduce.py",
+    command: "pip install -r requirements.txt && python scripts/reproduce.py",  },
+  {
+    slug: "behavioral-signals-cross-section",
+    tag: "Behavioral asset pricing",
+    title: "Behavioral signals in the cross-section of returns",
+    question:
+      "Do six behavioral signals, from lottery preference to the disposition effect, predict S&P 500 stock returns after costs, and do they hold up in a holdout that was locked before any test?",
+    status: "In progress",
+    updated: "2026-11-15",
+    data: "Free data only: point-in-time S&P 500 membership rebuilt from the public change log, daily prices from Yahoo Finance, and Ken French factors. Development window 2005-01-03 to 2022, with a holdout from 2023-01-03 that the engine refuses to read.",
+    method: "Six signals with signs locked before any real data was loaded: MAX lottery demand, 52-week-high anchoring, short-term reversal, capital gains overhang, realized skewness and abnormal volume. Quintile long-short portfolios rebalanced every 21 trading days, a deflated Sharpe ratio that counts every registered trial, and a comparison of mean-variance, risk parity and HRP weighting.",
+    result: "Two findings, both negative. First, the free data cannot carry the stock-level test: 250 of 867 historical index members have no price history, and 39 percent of index member days are missing in 2005 (9 percent in 2022), so the gate on stock-level results stays shut. Second, on published portfolios built from the full CRSP universe, none of the four testable locked signs is confirmed over 2005 to 2022 (largest t = 1.73), although three of the four were significant before 2005.",
+    limit: "Yahoo Finance has no delisted tickers, so free price data biases every return estimate upward. The repo applies an assumed delisting loss and reports a sensitivity grid, but the true missing prices cannot be recovered from free sources.",
+    repo: "sentinel",
+    repoHref: `${GITHUB}/sentinel`,
+    notebook: "docs/hypotheses.md (pre-registration) and docs/REAL_DATA_GATE.md",
+    command: "make all",  },
 ];
 
 export const lab = [
   { label: "Portfolio VaR: ten models, 25 years out of sample, none passes every test", href: `${GITHUB}/Portfolio-VaR` },
-  { label: "Multi-asset alpha engine: ML views in Black-Litterman", href: `${GITHUB}/Alpha-Engine` },
+  { label: "alphaledger: counts every signal an AI agent tries and adjusts for luck", href: `${GITHUB}/alphaledger` },
   { label: "Next-day return prediction: a century of daily data, gone since 2000", href: `${GITHUB}/Stock-Return-Prediction` },
   { label: "Bank VaR audit: cautious on average, thin in a crisis", href: `${GITHUB}/var-confidence-audit` },
   { label: "WorldQuant BRAIN alphas", href: "https://rxj0102.github.io/#brain" },
@@ -136,7 +212,7 @@ export const projectResults: ProjectResult[] = [
     period: "1996-10-01 to 2026-09-30",
     kind: "Walk-forward backtest",
     note: "Equal weight on the same assets: 10.46% return, Sharpe 0.60. Momentum views in the same optimiser: 10.61%, Sharpe 0.54. No difference from equal weight is significant.",
-    href: `${GITHUB}/Alpha-Engine`,
+    href: "/research/ml-views-multi-asset",
   },
   {
     name: "US market buy and hold",

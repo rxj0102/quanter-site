@@ -210,8 +210,8 @@ export default async function Home() {
           <div className="wrap stack" style={{ gap: 40 }}>
             <SectionHead
               eyebrow="Research desk"
-              title="Three studies, each with its limits stated."
-              lead="Each memo states the question, the data, the headline result and the main reason it might be wrong, with a repository that reproduces every figure."
+              title="One strategy in full, and three studies."
+              lead="Start with the strategy case study: why I chose it, the data, the problems and what it achieved. Every memo says why it might be wrong and links to its code."
             />
             <div className="row" style={{ gap: 20 }}>
               {studies.map((st) => (
