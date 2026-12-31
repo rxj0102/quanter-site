@@ -21,6 +21,7 @@ export interface Results {
     assumptions: {
       target_vol: number;
       max_leverage: number;
+      trend_window?: number;
       cost_bps: number;
       risk_free_rate: number;
       sharpe_window: number;
@@ -77,26 +78,9 @@ export interface Results {
   };
 }
 
-export const SEGMENT_LABEL: Record<Segment, string> = {
-  in_sample: "In-sample backtest",
-  out_of_sample: "Out-of-sample backtest",
-  paper: "Paper trading",
-};
-
-export const DECAY_LABEL: Record<string, string> = {
-  within_range: "WITHIN RANGE",
-  review: "REVIEW",
-  flat: "FLAT",
-  insufficient_data: "TOO EARLY",
-};
-
 export const FLAG_LABEL: Record<string, string> = {
   sharpe_below_validated_range: "rolling Sharpe is below the validated range",
   drawdown_beyond_validated: "drawdown is deeper than the worst validated drawdown",
-};
-
-export const STRATEGY_LABEL: Record<string, string> = {
-  baseline_trend_voltarget: "Baseline trend and volatility target",
 };
 
 /** Reads the pipeline output. Returns null when it is not configured or not reachable. */
@@ -141,34 +125,4 @@ export function segmentTotalReturn(r: Results, seg: Segment): number | null {
   const rets = segmentReturns(r, seg);
   if (!rets.length) return null;
   return rets.reduce((acc, x) => acc * (1 + x), 1) - 1;
-}
-
-function normCdf(z: number): number {
-  // Abramowitz and Stegun 7.1.26, absolute error below 1.5e-7.
-  const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
-  const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
-  const erf = 1 - poly * Math.exp(-(z * z) / 2);
-  return z >= 0 ? 0.5 * (1 + erf) : 0.5 * (1 - erf);
-}
-
-/**
- * Probabilistic Sharpe ratio (Bailey and Lopez de Prado, 2012): the probability that the true
- * Sharpe ratio is above zero, allowing for skewness and fat tails. With one trial counted, the
- * deflated Sharpe ratio equals this value.
- */
-export function probabilisticSharpe(rets: number[]): number | null {
-  const n = rets.length;
-  if (n < 30) return null;
-  const mean = rets.reduce((a, b) => a + b, 0) / n;
-  const m2 = rets.reduce((a, b) => a + (b - mean) ** 2, 0) / n;
-  if (m2 <= 0) return null;
-  const sd = Math.sqrt(m2);
-  const m3 = rets.reduce((a, b) => a + (b - mean) ** 3, 0) / n;
-  const m4 = rets.reduce((a, b) => a + (b - mean) ** 4, 0) / n;
-  const skew = m3 / sd ** 3;
-  const kurt = m4 / sd ** 4;
-  const sr = mean / sd;
-  const denom = 1 - skew * sr + ((kurt - 1) / 4) * sr * sr;
-  if (denom <= 0) return null;
-  return normCdf((sr * Math.sqrt(n - 1)) / Math.sqrt(denom));
 }
