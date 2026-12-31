@@ -1,5 +1,5 @@
-// Everything you edit by hand lives here. Any text that starts with [ is shown in the
-// amber placeholder style, so it is obvious what still needs a real value.
+// Everything you edit by hand lives here. Chart data is in evidence.json, built by
+// scripts/build_evidence.py from the study repositories.
 
 export const GITHUB = "https://github.com/rxj0102";
 
@@ -12,7 +12,6 @@ export const contact = {
 
 export interface Study {
   slug: string; // used in the URL: /research/<slug>
-  tag: string;
   title: string;
   question: string;
   status: "In progress" | "Published";
@@ -21,9 +20,11 @@ export interface Study {
   method: string;
   result: string;
   limit: string;
-  figure?: string; // caption for the main chart, shown only with figureSrc
+  figure?: string; // caption for figureSrc
   figureSrc?: string; // image under /public, taken from the repository's own output
-  short: string; // one line for the homepage card
+  short: string; // one line for the homepage
+  chart: string; // caption for the main chart, drawn by components/Evidence.tsx
+  span: string; // period and size of the test, for the facts list
   why?: string; // case study pages: the reason this question was picked
   problems?: { title: string; text: string }[]; // what went wrong and what was done about it
   tables?: { caption: string; head: string[]; rows: string[][] }[]; // copied from the repository README
@@ -38,11 +39,12 @@ export interface Study {
 export const studies: Study[] = [
   {
     slug: "ml-views-multi-asset",
-    tag: "Strategy case study",
     title: "A machine learning strategy that lost to equal weight",
     question:
       "In a 13 asset portfolio, does a machine learning return forecast add anything over equal weight once it is tested on 30 years of data with realistic costs?",
     short: "No. The model ranked assets better than chance, but trading costs used up the gain and the skill faded after 2010.",
+    chart: "Growth of 1 above Treasury bills, after costs, October 1996 to September 2026, on a log scale. Blue is the machine learning portfolio, black is equal weight.",
+    span: "30 years, 361 monthly rebalances",
     status: "Published",
     updated: "2026-12-31",
     why: "Machine learning is easy to make look good in a portfolio backtest, because the assets, the optimiser and the costs often change along with the forecast. I wanted a test the model could lose. Every portfolio here shares the same assets, rebalance dates, risk estimate, optimiser and costs. Only the forecast differs, so any gap comes from the forecast.",
@@ -123,9 +125,8 @@ export const studies: Study[] = [
         ],
       },
     ],
-    figure: "Growth of 1 in excess of Treasury bills, after costs",
-    figureSrc: "/alpha-engine/cumulative_excess.png",
-    extraFigures: [{ src: "/alpha-engine/rolling_ic.png", caption: "Forecast skill over time: 36 month average rank IC" }],
+    figure: "Forecast skill over time: 36 month average rank IC",
+    figureSrc: "/alpha-engine/rolling_ic.png",
     next: [
       "Test the same scores in a long-short portfolio, which can use the whole ranking.",
       "Follow up the regime split. Since 2010 the skill was gone in turbulent months but not in calm ones. With about 100 months on each side and no test of the difference, that is a lead and not a finding.",
@@ -138,11 +139,12 @@ export const studies: Study[] = [
   },
   {
     slug: "var-models-backtest",
-    tag: "Risk case study",
     title: "Which VaR models survive an honest backtest?",
     question:
       "Ten standard ways to compute a 99% one day Value-at-Risk are re-estimated on past data only and scored on 25 years they have not seen. How many pass?",
     short: "One of ten, and none under a stricter timing test. Counting bad days is easier than predicting when they cluster.",
+    chart: "Days on which the loss was larger than the model's 99% VaR, out of 6,474. The vertical line marks the 65 days a correct model would expect. On wide screens, a hollow circle shows the count when the model is fitted once on the whole sample.",
+    span: "25 years, 6,474 days",
     status: "Published",
     updated: "2026-12-31",
     why: "The first version of this project fitted each model on the whole sample and then tested it on that same sample. A backtest like that knows the future: the models had already seen 2008 and 2020 before being asked to predict them. I rebuilt it to measure how much that shortcut flatters a risk model.",
@@ -200,11 +202,12 @@ export const studies: Study[] = [
   },
   {
     slug: "ai-agents-and-luck",
-    tag: "Research integrity",
     title: "Can you trust a signal an AI agent found?",
     question:
       "An AI agent can backtest hundreds of ideas in an afternoon, and the best one will look great by luck. If every test is logged and counted, what is left?",
     short: "Trying more ideas made real ones harder to confirm: 50% of the time after 100 random tries, 95% after 6 written down first.",
+    chart: "Average Sharpe ratio of each agent's pick, in the backtest and then on hidden data, over 20 markets each. Trying 100 random ideas costs more on hidden data than testing 6 planned ones.",
+    span: "40 simulated markets, then 49 US industries",
     status: "Published",
     updated: "2026-12-31",
     why: "A single backtest means little without knowing how many others were tried. People forget to report that number, and an AI agent can push it into the hundreds. I built alphaledger so the count cannot be left out: the agent reaches the data only through a gateway that logs every test, including the failures.",
@@ -263,12 +266,13 @@ export const studies: Study[] = [
   },
   {
     slug: "vix-premium-and-spy-surface",
-    tag: "Case study",
     title: "The VIX premium and one day of the SPY surface",
     question:
       "Does VIX overstate the volatility that follows, does it still forecast it, and what does a full SPY surface imply once it is built without assuming a rate or dividend?",
     short: "Yes, in 84% of months since 1995. Selling that gap pays, until a crash takes a large part of it back.",
     why: "My first version of this project compared GARCH with an implied volatility that I had simulated as the GARCH forecast plus two points. It then reported that implied volatility trades about two points above GARCH, so the answer was built into the question. I rebuilt it on 36 years of real VIX and S&P 500 closes to ask the question properly, and used one real SPY option chain to see what the surface adds.",
+    chart: "VIX minus the volatility that followed over the next 21 trading days, in volatility points, for 381 periods from 1995 to 2026. Blue bars are the periods when VIX was too low.",
+    span: "31 years, 381 periods",
     status: "Published",
     updated: "2026-12-31",
     data: "Daily VIX and S&P 500 closes, 1990 to 2026 (Yahoo Finance). One SPY option chain at 11:14 New York time on 2026-11-17 (Cboe delayed quotes, 7,120 quotes, 18 expiries usable) with that day's Treasury curve (FRED). All committed in the repository.",
@@ -308,7 +312,7 @@ export const studies: Study[] = [
         ],
       },
     ],
-    figure: "VIX and the volatility that followed, 1995 to 2026",
+    figure: "VIX against the volatility that followed, and the running profit from selling the gap, 1995 to 2026",
     figureSrc: "/vix/vix_vs_realized.png",
     extraFigures: [{ src: "/vix/smiles.png", caption: "One day of SPY implied volatility, with SVI and Heston fits" }],
     next: [
@@ -319,17 +323,18 @@ export const studies: Study[] = [
   },
   {
     slug: "regime-aware-volatility",
-    tag: "Case study",
     title: "Can machine learning beat HAR at forecasting volatility?",
     question: "Do lasso, random forest and gradient boosting forecast US equity variance better out of sample than HAR, a simple regression on the last day, week and month?",
     short: "Sometimes, but an older model, GJR-GARCH, beats HAR at short horizons and no machine learning model significantly beats it.",
+    chart: "QLIKE forecast loss compared with HAR. The number in each circle is the forecast horizon in trading days. A filled blue circle is significantly better than HAR at the 5% level.",
+    span: "26 years, 6,725 days",
     status: "Published",
     updated: "2026-12-31",
     data: "Free open data: daily US market total return from the Ken French library and VIX from FRED, 1990-01-02 to 2026-09-30. Every model is refitted each January on earlier data only; forecasts run from 2000 (6725 out-of-sample days).",
     method: "Target: the mean squared daily return over the next 1, 5 or 22 days, which never overlaps the inputs. Eleven models: no change, EWMA, GARCH, GJR-GARCH, a VIX regression, HAR, HAR with VIX and leverage, lasso, random forest, gradient boosting and a blend. Compared with QLIKE and squared error, Diebold-Mariano tests against HAR with Newey-West errors.",
     result: "Sometimes, and HAR was the wrong model to compare against. A random forest beats HAR at 1 and 5 days under QLIKE (t = -5.7 and -2.9) but not at 22 days and not under squared error. GJR-GARCH, a 1993 model in which falling prices raise variance more than rising ones, beats HAR at 1 and 5 days (t = -6.7 and -4.7), and no machine learning model is significantly better than it at any horizon.",
     limit: "One asset. Squared daily returns are a noisy proxy for variance, and free intraday history is not available. The comparison against GJR-GARCH and the log models were added after seeing the first results, and the repository says so.",
-    figure: "QLIKE loss of each model relative to HAR at the three horizons",
+    figure: "The same comparison for every model in the study",
     repo: "Volatility-Forecast-HAR",
     repoHref: `${GITHUB}/Volatility-Forecast-HAR`,
     notebook: "scripts/reproduce.py",
@@ -370,11 +375,12 @@ export const studies: Study[] = [
   },
   {
     slug: "behavioral-signals-cross-section",
-    tag: "Behavioral asset pricing",
     title: "Behavioral signals in the cross-section of returns",
     question:
       "Do six behavioral signals, from lottery preference to the disposition effect, predict S&P 500 stock returns after costs, and do they hold up in a holdout that was locked before any test?",
     short: "Not so far. None of the four signals that could be tested was confirmed from 2005 to 2022.",
+    chart: "Share of S&P 500 stock days with no price in the free source, by year. The missing names are mostly companies that were acquired, delisted or went bankrupt.",
+    span: "18 years, plus a locked holdout from 2023",
     status: "In progress",
     updated: "2026-12-31",
     data: "Free data only: point-in-time S&P 500 membership rebuilt from the public change log, daily prices from Yahoo Finance, and Ken French factors. Development window 2005-01-03 to 2022, with a holdout from 2023-01-03 that the engine refuses to read.",
@@ -419,96 +425,91 @@ export const studies: Study[] = [
   },
 ];
 
-export const lab = [
-  { label: "Next-day return prediction: a century of daily data, gone since 2000", href: `${GITHUB}/Stock-Return-Prediction` },
-  { label: "Bank VaR audit: cautious on average, thin in a crisis", href: `${GITHUB}/var-confidence-audit` },
-  { label: "WorldQuant BRAIN: 874 submitted alphas, and three ideas that failed", href: "https://rxj0102.github.io/#brain" },
-];
+export interface SmallProject {
+  title: string;
+  text: string;
+  href: string;
+}
 
-export const tools = [
+export const smaller: SmallProject[] = [
   {
-    title: "QuantQuest interview prep",
-    text: "Quant interview practice with a skill tree, spaced review and a timed interview mode. Every question is checked by code before it can appear.",
-    href: `${GITHUB}/quantquest.github.io`,
-    cta: "Read the code",
+    title: "Next-day return prediction stopped working around 2000",
+    text: "Across 94 years of daily forecasts, yesterday's return explained 3.1% of next-day market variance from 1970 to 1999, and a one-line regression did that as well as machine learning. Since 2000 no model beats buy and hold after costs.",
+    href: `${GITHUB}/Stock-Return-Prediction`,
+  },
+  {
+    title: "874 active alphas on WorldQuant BRAIN, and three ideas that failed",
+    text: "One failure is instructive: a price and volume signal with a Sharpe ratio of 1.33 scored 0.55 on fitness against a bar of 1.0, because it traded too much for the return it made. Count as of December 31, 2026.",
+    href: "https://rxj0102.github.io/#brain",
+  },
+  {
+    title: "Bank VaR audit",
+    text: "Checks whether reported risk numbers match what happened next. They were cautious on average and thin in a crisis.",
+    href: `${GITHUB}/var-confidence-audit`,
   },
   {
     title: "Fed sentiment risk monitor",
     text: "Scores the latest FOMC statement from -100 (dovish) to +100 (hawkish) and shows how markets moved after the most similar past statements.",
     href: `${GITHUB}/fed-sentiment-risk-monitor`,
-    cta: "Read the code",
   },
   {
-    title: "Model demos and BRAIN fitness explorer",
-    text: "Browser demos of the core model in each repository, plus an interactive chart of how Sharpe, returns and turnover set the BRAIN fitness score.",
+    title: "QuantQuest interview prep",
+    text: "Quant interview practice with a skill tree, spaced review and a timed mode. Every question is checked by code before it can appear.",
+    href: `${GITHUB}/quantquest.github.io`,
+  },
+  {
+    title: "Model demos",
+    text: "Browser versions of the core model in each repository, with inputs you can change.",
     href: "https://rxj0102.github.io",
-    cta: "Open the demos",
   },
 ];
 
-export interface ProjectResult {
-  name: string;
-  setup: string;
-  ret: string;
-  sharpe: string;
-  drawdown: string;
-  period: string;
-  kind: string;
-  note: string;
-  href: string;
-  benchmark?: boolean;
-}
-
-// Return comes first, and every row carries its risk, period and segment.
-export const projectResults: ProjectResult[] = [
+// Shown on the method page. Each one is told in full on its study page.
+export const corrections: { wrong: string; fix: string; slug: string }[] = [
   {
-    name: "Multi-asset alpha engine",
-    setup: "13 open data stand ins for multi-asset ETFs, pooled machine-learning views in Black-Litterman, monthly rebalance, after costs",
-    ret: "9.17%",
-    sharpe: "0.56",
-    drawdown: "-35.60%",
-    period: "1996-10-01 to 2026-09-30",
-    kind: "Walk-forward backtest",
-    note: "Equal weight on the same assets: 10.46% return, Sharpe 0.60. Momentum views in the same optimiser: 10.61%, Sharpe 0.54. No difference from equal weight is significant.",
-    href: "/research/ml-views-multi-asset",
+    wrong: "I compared GARCH with an implied volatility I had simulated from GARCH, so the answer was built into the question.",
+    fix: "Rebuilt on 36 years of real VIX and S&P 500 closes.",
+    slug: "vix-premium-and-spy-surface",
   },
   {
-    name: "US market buy and hold",
-    setup: "Benchmark for the alpha engine (Ken French US market, the SPY stand in)",
-    ret: "11.78%",
-    sharpe: "0.49",
-    drawdown: "-54.57%",
-    period: "1996-10-01 to 2026-09-30",
-    kind: "Benchmark",
-    note: "Higher return than the alpha engine over the same window, with more volatility and a deeper drawdown.",
-    href: `${GITHUB}/Alpha-Engine`,
-    benchmark: true,
-  },
-];
-
-export const projectLessons = [
-  {
-    title: "Return prediction stopped working around 2000",
-    text: "Across 94 years of daily forecasts, yesterday's return explained 3.1% of next-day market variance from 1970 to 1999, and a one-line regression did that as well as machine learning. Since 2000 boosting has been worse than always predicting zero, and no model beats buy and hold after costs. An earlier version tested one stock for 500 days, which could not have told skill from luck.",
+    wrong: "My volatility target shared four of its five days with the inputs, which gave an R squared above 0.7.",
+    fix: "The target now covers only days after the forecast is made.",
+    slug: "regime-aware-volatility",
   },
   {
-    title: "A strong Sharpe ratio was not enough on BRAIN",
-    text: "I have 874 active alphas on WorldQuant BRAIN as of December 31, 2026, but some ideas never passed. My price and volume correlation signal reached a Sharpe of 1.33 with a fitness of 0.55, below the 1.0 bar. Closing that gap at the same Sharpe needs about 3.3 times the return per unit of turnover.",
+    wrong: "I fitted risk models on the same history I tested them on. Three models passed.",
+    fix: "Refitted every 21 days on past data only. One passes.",
+    slug: "var-models-backtest",
+  },
+  {
+    wrong: "I reported t-statistics near 100 that came from overlapping windows.",
+    fix: "Deleted, and listed in the repository.",
+    slug: "ml-views-multi-asset",
+  },
+  {
+    wrong: "One missing price was booked as a bankruptcy with a 30% loss.",
+    fix: "A stock now needs a gap of at least five trading days to count as delisted.",
+    slug: "ai-agents-and-luck",
+  },
+  {
+    wrong: "Ticker renames were missing, so Meta sat in my S&P 500 years before it joined.",
+    fix: "Added a rename table. The index now holds 499 to 505 names in every month.",
+    slug: "behavioral-signals-cross-section",
   },
 ];
 
 export const processSteps = [
-  { title: "Hypothesis first", text: "The economic reason for a signal is written down before any test is run." },
-  { title: "Data checks", text: "Look-ahead, survivorship and timing of every field are audited before modeling." },
-  { title: "Backtest with frictions", text: "Costs and capacity limits are part of the first run, not an afterthought." },
-  { title: "Validate out of sample", text: "A held-out window decides whether a signal moves to paper trading." },
-  { title: "Size and limit", text: "Position sizes follow a volatility target, with hard caps on exposure." },
-  { title: "Monitor for decay", text: "Live results are compared with the validated range, and a strategy is flagged for review when it leaves it." },
+  { title: "Write the reason first", text: "The economic reason for a signal is written down before any test is run." },
+  { title: "Check the data", text: "Look-ahead, missing companies and the timing of every field are checked before modeling." },
+  { title: "Charge the costs", text: "Trading costs are part of the first run, not an afterthought." },
+  { title: "Test on unseen data", text: "A held-out period decides whether a strategy moves to paper trading." },
+  { title: "Set the size", text: "Position sizes follow a volatility target, with a hard cap on exposure." },
+  { title: "Watch for decay", text: "New results are compared with the tested range, and a strategy is flagged when it leaves that range." },
 ];
 
 export const about = [
   "I am completing an MS in Quantitative Finance and Risk Management at the Fox School of Business at Temple University, graduating in May 2027. Before that I earned a B.Tech in Computer Science at NIT Warangal.",
-  "Quanter is where I do the work I want to do professionally: quant research, behavioral quant and risk. I write up what failed as carefully as what worked. I am looking for roles in those areas after graduation.",
+  "Quanter is where I do the work I want to do professionally: quant research, behavioral quant and risk. I am looking for roles in those areas after graduation.",
 ];
 
 export const disclaimer =

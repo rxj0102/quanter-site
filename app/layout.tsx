@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
 import SiteFooter from "@/components/SiteFooter";
@@ -6,32 +6,24 @@ import SiteHeader from "@/components/SiteHeader";
 import "./globals.css";
 
 // Fonts are stored in the repository so a build never depends on a font download.
-const mono = localFont({
-  src: [
-    { path: "./fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400" },
-    { path: "./fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500" },
-  ],
-  variable: "--font-mono",
-});
 const sans = localFont({
-  src: [
-    { path: "./fonts/ibm-plex-sans-latin-400-normal.woff2", weight: "400" },
-    { path: "./fonts/ibm-plex-sans-latin-500-normal.woff2", weight: "500" },
-    { path: "./fonts/ibm-plex-sans-latin-600-normal.woff2", weight: "600" },
-  ],
+  src: "./fonts/archivo-variable.woff2",
+  weight: "100 900",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
   variable: "--font-sans",
 });
 const serif = localFont({
   src: [
-    { path: "./fonts/newsreader-latin-400-normal.woff2", weight: "400" },
-    { path: "./fonts/newsreader-latin-500-normal.woff2", weight: "500" },
+    { path: "./fonts/stix-two-text-latin-400-normal.woff2", weight: "400" },
+    { path: "./fonts/stix-two-text-latin-400-italic.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/stix-two-text-latin-600-normal.woff2", weight: "600" },
   ],
   variable: "--font-serif",
 });
 
 const title = "Quanter | When can you trust a backtest?";
 const description =
-  "Strategy and risk studies by Raj Jadhav: why each question was chosen, the data, the problems, the results and the limits. Research and paper trading only.";
+  "Quant research by Raj Jadhav. Six studies of trading and risk models, each tested on data the model had not seen, with the problems and limits written down.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://quanter-site.vercel.app"),
@@ -41,10 +33,13 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
 };
 
+export const viewport: Viewport = { themeColor: "#ffffff" };
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${mono.variable} ${sans.variable} ${serif.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>
+        <a className="skip" href="#main">Skip to content</a>
         <SiteHeader />
         {children}
         <SiteFooter />

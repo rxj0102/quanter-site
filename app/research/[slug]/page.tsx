@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import T from "@/components/T";
+import Evidence from "@/components/Evidence";
 import { studies } from "@/content/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -24,123 +24,113 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+const day = (d: string) =>
+  new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+
 export default async function StudyPage({ params }: Props) {
   const { slug } = await params;
-  const idx = studies.findIndex((x) => x.slug === slug);
-  if (idx < 0) notFound();
-  const s = studies[idx];
-  const others = studies.filter((_, i) => i !== idx);
+  const i = studies.findIndex((x) => x.slug === slug);
+  if (i < 0) notFound();
+  const s = studies[i];
+  const next = studies[(i + 1) % studies.length];
+  const prev = studies[(i - 1 + studies.length) % studies.length];
+  const images = [...(s.figureSrc ? [{ src: s.figureSrc, caption: s.figure ?? s.title }] : []), ...(s.extraFigures ?? [])];
+
+  const toc: [string, string][] = [["result", "Result"]];
+  if (s.why) toc.push(["why", "Why I chose this"]);
+  toc.push(["data", "Data"], ["method", "Method"]);
+  if (s.tables || images.length) toc.push(["numbers", "The numbers"]);
+  if (s.problems) toc.push(["problems", "Problems I ran into"]);
+  toc.push(["limits", "Why this might be wrong"]);
+  if (s.next) toc.push(["next", "What I would test next"]);
+  toc.push(["rerun", "Run it yourself"]);
 
   return (
-    <main className="memo">
-      <div className="crumb">
-        <a href="/#research">Research</a> / {s.tag}
-      </div>
-
-      <div className="row" style={{ alignItems: "center", gap: 12, marginTop: 28 }}>
-        <div className="eyebrow">{s.tag}</div>
-        <div className="pill">{s.status}</div>
-      </div>
-      <h1 className="memo-title">{s.title}</h1>
-      <p className="memo-lead">{s.question}</p>
-      <div className="mono" style={{ fontSize: 12, color: "var(--muted)", marginTop: 20 }}>
-        Last updated: <T>{s.updated}</T>
-      </div>
-
-      <h2 className="memo-h">Headline result</h2>
-      <p className="memo-p"><T>{s.result}</T></p>
-      {s.figureSrc ? (
-        <figure style={{ margin: "24px 0 0" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={s.figureSrc} alt={s.figure ?? s.title} style={{ width: "100%", height: "auto", borderRadius: 10, background: "#fff" }} />
-          {s.figure ? (
-            <figcaption className="mono" style={{ fontSize: 12, color: "var(--muted)", marginTop: 10, lineHeight: 1.6 }}>
-              {s.figure}
-            </figcaption>
-          ) : null}
-        </figure>
-      ) : null}
-
-      {s.tables?.map((t) => (
-        <figure key={t.caption} style={{ margin: "28px 0 0" }}>
-          <div className="tablebox">
-            <table className="qt memo-table">
-              <thead><tr>{t.head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-              <tbody>
-                {t.rows.map((r) => (
-                  <tr key={r[0]}>{r.map((c, i) => <td key={t.head[i]} className={i ? "mono" : undefined}>{c}</td>)}</tr>
-                ))}
-              </tbody>
-            </table>
+    <main id="main">
+      <div className="sheet">
+        <div className="split top">
+          <div className="l">
+            <a href="/#research">All studies</a>
+            <h1>{s.title}</h1>
+            <p className="q">{s.question}</p>
           </div>
-          <figcaption className="mono" style={{ fontSize: 12, color: "var(--muted)", marginTop: 10, lineHeight: 1.6 }}>{t.caption}</figcaption>
-        </figure>
-      ))}
-      {s.extraFigures?.map((f) => (
-        <figure key={f.src} style={{ margin: "28px 0 0" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={f.src} alt={f.caption} style={{ width: "100%", height: "auto", borderRadius: 10, background: "#fff" }} />
-          <figcaption className="mono" style={{ fontSize: 12, color: "var(--muted)", marginTop: 10, lineHeight: 1.6 }}>{f.caption}</figcaption>
-        </figure>
-      ))}
-
-      {s.why ? (
-        <>
-          <h2 className="memo-h">Why I chose this</h2>
-          <p className="memo-p">{s.why}</p>
-        </>
-      ) : null}
-
-      <h2 className="memo-h">Data</h2>
-      <p className="memo-p"><T>{s.data}</T></p>
-
-      <h2 className="memo-h">Method</h2>
-      <p className="memo-p"><T>{s.method}</T></p>
-
-      {s.problems ? (
-        <>
-          <h2 className="memo-h">Problems I ran into</h2>
-          {s.problems.map((p) => (
-            <div key={p.title}>
-              <h3 className="memo-sub">{p.title}</h3>
-              <p className="memo-p">{p.text}</p>
-            </div>
-          ))}
-        </>
-      ) : null}
-
-      <h2 className="memo-h">Why this might be wrong</h2>
-      <p className="memo-p"><T>{s.limit}</T></p>
-
-      {s.next ? (
-        <>
-          <h2 className="memo-h">What I would test next</h2>
-          <ul className="memo-list">{s.next.map((n) => <li key={n}>{n}</li>)}</ul>
-        </>
-      ) : null}
-
-      <h2 className="memo-h">Reproduce it</h2>
-      <div className="repro">
-        <div><span>Repository</span><a href={s.repoHref}><T>{s.repo}</T></a></div>
-        <div><span>Notebook</span><T>{s.notebook}</T></div>
-        <div><span>Command</span><T>{s.command}</T></div>
+          <div className="r">
+            <p className="answer">{s.short}</p>
+            <dl className="facts">
+              <dt>Test</dt><dd>{s.span}</dd>
+              <dt>Status</dt><dd>{s.status}</dd>
+              <dt>Updated</dt><dd>{day(s.updated)}</dd>
+              <dt>Code</dt><dd><a href={s.repoHref}>{s.repo}</a></dd>
+            </dl>
+          </div>
+        </div>
       </div>
 
-      <h2 className="memo-h">Other studies</h2>
-      <div className="stack" style={{ gap: 10 }}>
-        {others.map((o) => (
-          <a key={o.slug} href={`/research/${o.slug}`} className="other">
-            <span className="mono" style={{ fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--muted)" }}>
-              {o.tag}
-            </span>
-            <span style={{ color: "var(--text)", fontSize: 16 }}>{o.title}</span>
-          </a>
-        ))}
-      </div>
-      <div style={{ marginTop: 40 }}>
-        <a href="/#research" style={{ color: "var(--text)", fontWeight: 500, fontSize: 14, padding: "10px 0", display: "inline-block" }}>
-          Back to the research desk
-        </a>
+      <div className="doc" style={{ borderTop: "1.5px solid var(--ink)" }}>
+        <nav className="toc" aria-label="On this page">
+          {toc.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+        </nav>
+        <div>
+          <section id="result">
+            <h2>Result</h2>
+            <div className="prose"><p>{s.result}</p></div>
+            <figure style={{ marginTop: 36 }}>
+              <Evidence slug={s.slug} big />
+              <figcaption className="cap">{s.chart}</figcaption>
+            </figure>
+          </section>
+          {s.why ? <section id="why"><h2>Why I chose this</h2><div className="prose"><p>{s.why}</p></div></section> : null}
+          <section id="data"><h2>Data</h2><div className="prose"><p>{s.data}</p></div></section>
+          <section id="method"><h2>Method</h2><div className="prose"><p>{s.method}</p></div></section>
+          {s.tables || images.length ? (
+            <section id="numbers">
+              <h2>The numbers</h2>
+              {s.tables?.map((t) => (
+                <figure key={t.caption}>
+                  <div className="tw" tabIndex={0} role="region" aria-label={t.caption}>
+                    <table>
+                      <thead><tr>{t.head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+                      <tbody>{t.rows.map((r) => <tr key={r[0]}>{r.map((c, k) => <td key={t.head[k]}>{c}</td>)}</tr>)}</tbody>
+                    </table>
+                  </div>
+                  <figcaption className="cap">{t.caption}</figcaption>
+                </figure>
+              ))}
+              {images.map((f) => (
+                <figure key={f.src}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={f.src} alt={f.caption} loading="lazy" />
+                  <figcaption className="cap">{f.caption}</figcaption>
+                </figure>
+              ))}
+            </section>
+          ) : null}
+          {s.problems ? (
+            <section id="problems" className="prose">
+              <h2>Problems I ran into</h2>
+              {s.problems.map((p) => <div key={p.title}><h3 style={{ marginTop: 28 }}>{p.title}</h3><p>{p.text}</p></div>)}
+            </section>
+          ) : null}
+          <section id="limits" className="prose">
+            <h2>Why this might be wrong</h2>
+            <div className="warn"><p>{s.limit}</p></div>
+          </section>
+          {s.next ? (
+            <section id="next" className="prose">
+              <h2>What I would test next</h2>
+              <ul>{s.next.map((n) => <li key={n}>{n}</li>)}</ul>
+            </section>
+          ) : null}
+          <section id="rerun">
+            <h2>Run it yourself</h2>
+            <p>Clone <a href={s.repoHref}>{s.repo}</a>, then run this. The main entry point is {s.notebook}.</p>
+            <pre><code>{s.command}</code></pre>
+          </section>
+          <nav className="pn" aria-label="More studies">
+            <a href={`/research/${prev.slug}`}><span>Previous study</span>{prev.title}</a>
+            <a href={`/research/${next.slug}`}><span>Next study</span>{next.title}</a>
+          </nav>
+        </div>
       </div>
     </main>
   );
