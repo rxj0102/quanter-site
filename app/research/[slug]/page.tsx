@@ -15,7 +15,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const s = studies.find((x) => x.slug === slug);
   if (!s) return {};
-  return { title: `${s.title} | Quanter`, description: s.question };
+  const title = `${s.title} | Quanter`;
+  return {
+    title,
+    description: s.short,
+    openGraph: { title, description: s.short, type: "article", siteName: "Quanter", images: ["/og.png"] },
+    twitter: { card: "summary_large_image", title, description: s.short, images: ["/og.png"] },
+  };
 }
 
 export default async function StudyPage({ params }: Props) {

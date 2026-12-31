@@ -148,11 +148,11 @@ export default async function Home() {
           <div className="wrap row" style={{ gap: 56, alignItems: "center" }}>
             <div className="stack" style={{ flex: "1 1 480px", minWidth: 0, gap: 28 }}>
               <div className="eyebrow">Independent quantitative research</div>
-              <h1 className="h1">Behavioral signals, measured against regime-aware risk.</h1>
+              <h1 className="h1">When can you trust a backtest?</h1>
               <p className="lead" style={{ fontSize: 18, maxWidth: 600 }}>
-                Quanter is a one-person research practice studying how investor behavior and alternative data show up in
-                returns, and how much risk it takes to harvest them. Every result is reproducible, and everything here is
-                research or paper trading.
+                Quanter is my research site. I test trading and risk ideas on free data, with realistic costs,
+                and publish what failed as well as what held up. Everything here is research or paper
+                trading.
               </p>
               <div className="row" style={{ gap: 12 }}>
                 <a href="#research" className="btn primary">Read the research</a>
@@ -211,7 +211,7 @@ export default async function Home() {
             <SectionHead
               eyebrow="Research desk"
               title="Four studies, each with its limits stated."
-              lead="The two case studies cover why I chose the question, the data, the problems I ran into, what it achieved and what I would test next. Every memo says why it might be wrong and links to its code."
+              lead="Each one covers why I chose the question, the data, the problems I ran into, what it achieved and what I would test next. Every page also says why it might be wrong and links to its code."
             />
             <div className="row" style={{ gap: 20 }}>
               {studies.map((st) => (
@@ -228,7 +228,7 @@ export default async function Home() {
                     <span style={{ color: "var(--muted)" }}>Answer </span>{st.short}
                   </div>
                   <div className="row" style={{ gap: 20, marginTop: "auto", fontSize: 14, fontWeight: 500 }}>
-                    <a href={`/research/${st.slug}`} style={{ color: "var(--text)", padding: "10px 0" }}>Read the memo</a>
+                    <a href={`/research/${st.slug}`} style={{ color: "var(--text)", padding: "10px 0" }}>Read the study</a>
                     <a href={st.repoHref} style={{ color: "var(--text)", padding: "10px 0" }}>Code</a>
                   </div>
                 </article>
