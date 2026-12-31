@@ -45,6 +45,40 @@ function Growth({ w, h, big }: Box) {
   );
 }
 
+function Chase({ w, h, big }: Box) {
+  const { dates, pick, btc } = data.chase;
+  const L = 34;
+  const R = big ? 130 : 96;
+  const top = 10;
+  const bot = h - 24;
+  const lo = Math.log(Math.min(...pick, ...btc) * 0.94);
+  const hi = Math.log(Math.max(...pick, ...btc) * 1.7);
+  const x = (i: number) => L + ((w - L - R) * i) / (dates.length - 1);
+  const y = (v: number) => bot - ((Math.log(v) - lo) / (hi - lo)) * (bot - top);
+  const path = (s: number[]) => line(s.map((v, i) => [x(i), y(v)]));
+  const last = dates.length - 1;
+  const peak = pick.indexOf(Math.max(...pick));
+  return (
+    <>
+      {[1, 3, 10, 30].filter((v) => Math.log(v) < hi).map((v) => (
+        <g key={v}>
+          <line x1={L} x2={w - R} y1={y(v)} y2={y(v)} stroke={GRID} />
+          <text className="t" x={L - 8} y={y(v) + 4} textAnchor="end">{v}x</text>
+        </g>
+      ))}
+      {["2022", "2024", "2026"].map((yr) => (
+        <text key={yr} className="t" x={x(dates.findIndex((d) => d.startsWith(yr)))} y={h - 5} textAnchor="middle">{yr}</text>
+      ))}
+      <polyline points={path(btc)} fill="none" stroke={INK} strokeWidth={big ? 2 : 1.6} />
+      <polyline points={path(pick)} fill="none" stroke={BLUE} strokeWidth={big ? 2.6 : 2.2} />
+      <circle cx={x(peak)} cy={y(pick[peak])} r={4} fill={BLUE} />
+      <text className="b" x={x(peak) - 4} y={y(pick[peak]) - 9}>30x in September 2021</text>
+      <text className="b" x={x(last) + 8} y={y(pick[last]) + 3}>{big ? "Highest return pick" : "Return pick"}</text>
+      <text className="h" x={x(last) + 8} y={y(btc[last]) + 7}>Bitcoin</text>
+    </>
+  );
+}
+
 const VAR: [string, number, number | null][] = [
   ["GJR-EVT", 62, 56], ["FHS-GJR", 70, 65], ["GJR-GARCH-t", 75, 74], ["GARCH-t", 79, 74], ["EGARCH-t", 79, 78],
   ["FHS-GARCH", 83, 64], ["FHS-EWMA", 83, null], ["GARCH-N", 102, 101], ["Historical simulation", 102, null], ["EWMA-N", 121, null],
@@ -136,7 +170,7 @@ function Premium({ w, h, big }: Box) {
 }
 
 const VOL: { name: string; d: [number, number][] }[] = [
-  { name: "GJR-GARCH (1993)", d: [[-0.056, -6.7], [-0.036, -4.7], [-0.017, -1.6]] },
+  { name: "GJR-GARCH", d: [[-0.056, -6.7], [-0.036, -4.7], [-0.017, -1.6]] },
   { name: "Random forest", d: [[-0.057, -5.7], [-0.029, -2.9], [0.024, 1.1]] },
   { name: "Lasso", d: [[0.133, 4.8], [0.027, 1.5], [-0.007, -0.5]] },
   { name: "Gradient boosting", d: [[0.102, 2.7], [0.053, 1.7], [0.102, 2.5]] },
@@ -201,6 +235,7 @@ function Coverage({ w, h }: Box) {
 }
 
 const CHARTS: Record<string, { draw: (b: Box) => React.ReactNode; h: number; bigH: number; label: string }> = {
+  "highest-return": { draw: Chase, h: 200, bigH: 380, label: "Growth of 1 from January 2021. The highest return pick reaches 30 in September 2021, then falls and ends at 5.6. Bitcoin ends at 2.7." },
   "ml-views-multi-asset": { draw: Growth, h: 190, bigH: 380, label: "Growth of 1 above Treasury bills from 1996 to 2026. Equal weight ends higher than the machine learning portfolio." },
   "var-models-backtest": { draw: Violations, h: 226, bigH: 380, label: "Violations for ten VaR models against 65 expected. GJR-GARCH-t, with 75, is the only model that passes." },
   "ai-agents-and-luck": { draw: Slope, h: 200, bigH: 360, label: "Sharpe ratios fall from the backtest to hidden data. With a real edge, planned ideas keep 1.33 and random ones 1.03. With no edge, both turn negative." },
