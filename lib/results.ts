@@ -5,6 +5,7 @@ export interface SegStats {
   ann_return: number | null;
   ann_vol: number | null;
   sharpe: number | null;
+  sharpe_excess?: number | null; // above the 3-month Treasury bill
   max_drawdown: number | null;
   start: string | null;
   end: string | null;
@@ -64,10 +65,13 @@ export interface Results {
     };
   };
   segments: Record<Segment, SegStats>;
+  // Optional so the site still renders against results files made before this existed.
+  benchmark?: { name: string; segments: Record<Segment, Omit<SegStats, "start" | "end"> & { total_return: number | null }> };
   series: {
     dates: string[];
     segment: Segment[];
     cum_return: (number | null)[];
+    benchmark_cum_return?: (number | null)[];
     drawdown: (number | null)[];
     rolling_sharpe: (number | null)[];
   };

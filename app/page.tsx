@@ -86,46 +86,75 @@ function Notices({ r }: { r: Results | null }) {
 
 function SegmentTable({ r }: { r: Results }) {
   const order: Segment[] = ["in_sample", "out_of_sample", "paper"];
+  const tooShort = <span style={{ color: "var(--muted)" }}>too short</span>;
+  const b = r.benchmark;
+  const oos = r.segments.out_of_sample;
+  const hold = b?.segments.out_of_sample;
   return (
-    <div className="tablebox">
-      <table className="qt">
-        <thead>
-          <tr>
-            <th>Segment</th>
-            <th>Period</th>
-            <th>Days</th>
-            <th>Total return</th>
-            <th>Annual return</th>
-            <th>Annual vol</th>
-            <th>Sharpe</th>
-            <th>Max drawdown</th>
-          </tr>
-        </thead>
-        <tbody>
-          {order.map((s) => {
-            const x = r.segments[s];
-            const short = x.days < MIN_ANNUALIZE_DAYS;
-            const tooShort = <span style={{ color: "var(--muted)" }}>too short</span>;
-            return (
-              <tr key={s}>
-                <td>{SEGMENT_LABEL[s]}</td>
-                <td className="mono" style={{ color: "var(--muted)" }}>
-                  {x.start && x.end ? `${x.start} to ${x.end}` : "--"}
-                </td>
-                <td className="mono">{x.days}</td>
-                <td className="mono">{pct(segmentTotalReturn(r, s))}</td>
-                <td className="mono">{short ? tooShort : pct(x.ann_return)}</td>
-                <td className="mono">{short ? tooShort : pct(x.ann_vol)}</td>
-                <td className="mono">{short ? tooShort : num(x.sharpe)}</td>
-                <td className="mono">{pct(x.max_drawdown)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <div className="mono" style={{ fontSize: 12, color: "var(--muted)", padding: "12px 16px", lineHeight: 1.6 }}>
-        Annualized figures are shown only after {MIN_ANNUALIZE_DAYS} trading days. Scaling a few weeks of returns to a
-        year says nothing about the strategy.
+    <div className="stack" style={{ gap: 16 }}>
+      {hold && oos.sharpe_excess != null && hold.sharpe_excess != null ? (
+        <p className="lead" style={{ maxWidth: 760 }}>
+          Out of sample, the strategy earned a Sharpe ratio of {num(oos.sharpe_excess)} above cash, against{" "}
+          {num(hold.sharpe_excess)} for simply holding {r.meta.ticker}. Its worst drop was {pct(oos.max_drawdown)}, against{" "}
+          {pct(hold.max_drawdown)}.{" "}
+          {oos.sharpe_excess < hold.sharpe_excess
+            ? "So it lowers risk, but it has not beaten the market for the risk it takes."
+            : "Holding the market is the bar any strategy here has to clear."}
+        </p>
+      ) : null}
+      <div className="tablebox">
+        <table className="qt">
+          <thead>
+            <tr>
+              <th>Segment</th>
+              <th>Period</th>
+              <th>Days</th>
+              <th>Total return</th>
+              <th>Annual return</th>
+              <th>Annual vol</th>
+              <th>Sharpe above cash</th>
+              <th>Max drawdown</th>
+            </tr>
+          </thead>
+          <tbody>
+            {order.flatMap((s) => {
+              const x = r.segments[s];
+              const h = b?.segments[s];
+              const short = x.days < MIN_ANNUALIZE_DAYS;
+              const muted = { color: "var(--muted)" };
+              const rows = [
+                <tr key={s}>
+                  <td>{SEGMENT_LABEL[s]}</td>
+                  <td className="mono" style={muted}>{x.start && x.end ? `${x.start} to ${x.end}` : "--"}</td>
+                  <td className="mono">{x.days}</td>
+                  <td className="mono">{pct(segmentTotalReturn(r, s))}</td>
+                  <td className="mono">{short ? tooShort : pct(x.ann_return)}</td>
+                  <td className="mono">{short ? tooShort : pct(x.ann_vol)}</td>
+                  <td className="mono">{short ? tooShort : num(x.sharpe_excess)}</td>
+                  <td className="mono">{pct(x.max_drawdown)}</td>
+                </tr>,
+              ];
+              if (h)
+                rows.push(
+                  <tr key={`${s}-hold`} style={muted}>
+                    <td style={{ paddingLeft: 28 }}>{b!.name}</td>
+                    <td className="mono">same days</td>
+                    <td className="mono">{h.days}</td>
+                    <td className="mono">{pct(h.total_return)}</td>
+                    <td className="mono">{short ? tooShort : pct(h.ann_return)}</td>
+                    <td className="mono">{short ? tooShort : pct(h.ann_vol)}</td>
+                    <td className="mono">{short ? tooShort : num(h.sharpe_excess)}</td>
+                    <td className="mono">{pct(h.max_drawdown)}</td>
+                  </tr>,
+                );
+              return rows;
+            })}
+          </tbody>
+        </table>
+        <div className="mono" style={{ fontSize: 12, color: "var(--muted)", padding: "12px 16px", lineHeight: 1.6 }}>
+          Annualized figures are shown only after {MIN_ANNUALIZE_DAYS} trading days. Scaling a few weeks of returns to a
+          year says nothing about the strategy. Cash is the 3-month Treasury bill. The benchmark pays no costs.
+        </div>
       </div>
     </div>
   );
@@ -196,7 +225,8 @@ export default async function Home() {
                   values={r.series.cum_return}
                   segments={r.series.segment}
                   kind="equity"
-                  label="Cumulative return of the strategy, net of costs"
+                  label="Cumulative return of the strategy, net of costs, against buy and hold"
+                  benchmark={r.benchmark && r.series.benchmark_cum_return ? { name: r.benchmark.name, values: r.series.benchmark_cum_return } : undefined}
                 />
               ) : (
                 <PlaceholderChart />
@@ -210,7 +240,7 @@ export default async function Home() {
           <div className="wrap stack" style={{ gap: 40 }}>
             <SectionHead
               eyebrow="Research desk"
-              title="Four studies, each with its limits stated."
+              title="Six studies, each with its limits stated."
               lead="Each one covers why I chose the question, the data, the problems I ran into, what it achieved and what I would test next. Every page also says why it might be wrong and links to its code."
             />
             <div className="row" style={{ gap: 20 }}>
@@ -255,7 +285,7 @@ export default async function Home() {
             <SectionHead
               eyebrow="Live signals and risk"
               title="What is running today."
-              lead="A small set of strategies on a daily schedule, with the risk numbers shown right next to the returns."
+              lead="One simple trend strategy on a daily schedule, against holding the same fund. It is here to test the process in public, not because it is a good strategy."
             />
             <Notices r={r} />
             <div className="row" style={{ gap: 12 }}>
@@ -273,7 +303,7 @@ export default async function Home() {
                 <div className="mono" style={{ fontSize: 12, color: "var(--muted)" }}>After costs, by segment</div>
               </div>
               {r ? (
-                <LineChart dates={r.series.dates} values={r.series.cum_return} segments={r.series.segment} kind="equity" label="Cumulative return by segment" />
+                <LineChart dates={r.series.dates} values={r.series.cum_return} segments={r.series.segment} kind="equity" label="Cumulative return by segment, against buy and hold" benchmark={r.benchmark && r.series.benchmark_cum_return ? { name: r.benchmark.name, values: r.series.benchmark_cum_return } : undefined} />
               ) : (
                 <PlaceholderChart />
               )}
@@ -323,7 +353,7 @@ export default async function Home() {
                 <p className="body">Costs and frictions are stated up front, never tuned afterward.</p>
                 <div className="mono" style={{ fontSize: 13, lineHeight: 1.8 }}>
                   <div>Transaction cost: {a ? `${a.cost_bps} bps per unit of turnover` : <span className="ph">[ADD]</span>}</div>
-                  <div>Risk-free rate in Sharpe: {a ? pct(a.risk_free_rate) : <span className="ph">[ADD]</span>}</div>
+                  <div>Sharpe in the table: above the 3-month Treasury bill</div>
                   <div>Slippage model: none beyond the cost above. Trades fill at the daily close.</div>
                 </div>
               </div>
@@ -335,7 +365,7 @@ export default async function Home() {
                   <div>Decay check: {a?.decay_window ? `${a.decay_window}-day Sharpe against the validated range` : <span className="ph">[ADD]</span>}</div>
                   <div>Trials counted: 1. The rule and its parameters are unchanged since the first commit.</div>
                   <div>
-                    Deflated Sharpe, out of sample:{" "}
+                    Deflated Sharpe, out of sample, before cash:{" "}
                     {oosPsr != null ? `${pct(oosPsr, 0)} chance the true Sharpe is above zero` : "--"}
                   </div>
                 </div>

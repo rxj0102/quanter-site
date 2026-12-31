@@ -19,11 +19,12 @@ type Props = {
   segments: Segment[];
   kind: "equity" | "drawdown";
   label: string;
+  benchmark?: { name: string; values: (number | null)[] };
 };
 
 type Pt = { i: number; v: number; s: Segment };
 
-export default function LineChart({ dates, values, segments, kind, label }: Props) {
+export default function LineChart({ dates, values, segments, kind, label, benchmark }: Props) {
   const n = dates.length;
   const step = Math.max(1, Math.ceil(n / 700));
   const idx: number[] = [];
@@ -37,8 +38,16 @@ export default function LineChart({ dates, values, segments, kind, label }: Prop
   }
   if (pts.length < 2) return <div className="chart-empty">Not enough data yet</div>;
 
-  let lo = Math.min(...pts.map((p) => p.v));
-  let hi = Math.max(...pts.map((p) => p.v));
+  const bench: { i: number; v: number }[] = [];
+  if (benchmark) {
+    for (const i of idx) {
+      const v = benchmark.values[i];
+      if (v != null) bench.push({ i, v });
+    }
+  }
+  const all = [...pts.map((p) => p.v), ...bench.map((p) => p.v)];
+  let lo = Math.min(...all);
+  let hi = Math.max(...all);
   if (kind === "drawdown") hi = 0;
   if (lo === hi) {
     lo -= 0.01;
@@ -47,7 +56,7 @@ export default function LineChart({ dates, values, segments, kind, label }: Prop
 
   const x = (i: number) => PL + (i / (n - 1)) * (W - PL - PR);
   const y = (v: number) => PT + (1 - (v - lo) / (hi - lo)) * (H - PT - PB);
-  const fmt = (p: Pt) => `${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`;
+  const fmt = (p: { i: number; v: number }) => `${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`;
 
   // One polyline per contiguous segment run, joined to the previous point so the line is unbroken.
   const runs: { s: Segment; d: string }[] = [];
@@ -98,11 +107,20 @@ export default function LineChart({ dates, values, segments, kind, label }: Prop
             {m.label}
           </text>
         ))}
+        {bench.length ? (
+          <polyline points={bench.map(fmt).join(" ")} fill="none" stroke="var(--muted)" strokeWidth={1.1} strokeDasharray="3 3" strokeLinejoin="round" />
+        ) : null}
         {runs.map((r, k) => (
           <polyline key={k} points={r.d} fill="none" style={{ stroke: COLORS[r.s] }} strokeWidth={1.6} strokeLinejoin="round" />
         ))}
       </svg>
       <div className="legend">
+        {bench.length ? (
+          <span>
+            <i style={{ background: "var(--muted)" }} />
+            {benchmark!.name} (dashed)
+          </span>
+        ) : null}
         {present.map((s) => (
           <span key={s}>
             <i style={{ background: COLORS[s] }} />
