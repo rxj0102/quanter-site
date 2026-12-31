@@ -299,7 +299,7 @@ export const lab = [
   { label: "alphaledger: counts every signal an AI agent tries and adjusts for luck", href: `${GITHUB}/alphaledger` },
   { label: "Next-day return prediction: a century of daily data, gone since 2000", href: `${GITHUB}/Stock-Return-Prediction` },
   { label: "Bank VaR audit: cautious on average, thin in a crisis", href: `${GITHUB}/var-confidence-audit` },
-  { label: "WorldQuant BRAIN alphas", href: "https://rxj0102.github.io/#brain" },
+  { label: "WorldQuant BRAIN: 874 submitted alphas, and three ideas that failed", href: "https://rxj0102.github.io/#brain" },
 ];
 
 export const tools = [
@@ -373,8 +373,8 @@ export const projectLessons = [
     text: "Across 94 years of daily forecasts, yesterday's return explained 3.1% of next-day market variance from 1970 to 1999, and a one-line regression did that as well as machine learning. Since 2000 boosting has been worse than always predicting zero, and no model beats buy and hold after costs. An earlier version tested one stock for 500 days, which could not have told skill from luck.",
   },
   {
-    title: "BRAIN alphas still fail fitness",
-    text: "The volume-price family reached a Sharpe of 1.33 on WorldQuant BRAIN but a fitness of 0.55, below the 1.0 bar. Closing that gap at the same Sharpe needs about 3.3 times the return per unit of turnover. The buzz signal reached a Sharpe of 1.54 as a conditional filter, then needed turnover control.",
+    title: "A strong Sharpe ratio was not enough on BRAIN",
+    text: "I have 874 active alphas on WorldQuant BRAIN as of December 31, 2026, but some ideas never passed. My price and volume correlation signal reached a Sharpe of 1.33 with a fitness of 0.55, below the 1.0 bar. Closing that gap at the same Sharpe needs about 3.3 times the return per unit of turnover.",
   },
   {
     title: "The model to beat was GJR-GARCH, not HAR",
