@@ -137,6 +137,131 @@ export const studies: Study[] = [
     command: "uv sync && uv run python scripts/reproduce.py",
   },
   {
+    slug: "var-models-backtest",
+    tag: "Risk case study",
+    title: "Which VaR models survive an honest backtest?",
+    question:
+      "Ten standard ways to compute a 99% one day Value-at-Risk are re-estimated on past data only and scored on 25 years they have not seen. How many pass?",
+    short: "One of ten, and none under a stricter timing test. Counting bad days is easier than predicting when they cluster.",
+    status: "Published",
+    updated: "2026-12-31",
+    why: "The first version of this project fitted each model on the whole sample and then tested it on that same sample. A backtest like that knows the future: the models had already seen 2008 and 2020 before being asked to predict them. I rebuilt it to measure how much that shortcut flatters a risk model.",
+    data: "Free data from the Ken French library and FRED. A fixed portfolio of US equities (39%), the NASDAQ 100 (33%), developed markets outside the US (17%) and 20 year Treasuries (11%), rebalanced daily. The test covers 6,474 days from January 2001 to September 2026.",
+    method: "Every model is re-estimated each 21 trading days on all earlier returns, 309 times in total. The volatility for a day uses returns up to the day before. The verdict uses the Kupiec and Christoffersen tests at the 5% level, with the Dynamic Quantile test as a stricter check. Settings were fixed before the run.",
+    result: "One. GJR-GARCH-t had 75 violations against 65 expected and passed all three standard tests. Under the Dynamic Quantile test, which asks whether a violation could have been predicted from the last four days, none of the ten passes. Historical simulation, the simplest method, had 102 violations.",
+    limit: "One portfolio, one confidence level and a one day horizon. The assets are open data stand-ins for funds. With only 65 expected violations, a pass is weaker evidence than a fail. The Dynamic Quantile test was added after the first results were published.",
+    problems: [
+      {
+        title: "The shortcut made models look better",
+        text: "Fitted once on the whole sample, three models pass instead of one. FHS-GARCH drops from 83 violations to 64, because its tail estimate has already seen the crises it is being tested on.",
+      },
+      {
+        title: "The right count can hide bad timing",
+        text: "Five models had an acceptable number of violations, but only one also spread them out. A model whose failures cluster is the one that fails several days running in a crisis.",
+      },
+      {
+        title: "The best VaR model was not the best at sizing losses",
+        text: "Once a loss went past its VaR, GJR-GARCH-t understated how large it would be (t = 2.5). Models that take the tail from past residuals did not have that problem, but their violations clustered.",
+      },
+      {
+        title: "Too many models, and two errors",
+        text: "I had thirteen models, several of which the data could not tell apart, and mistakes in the Student-t quantile and the volatility lag. I fixed the errors and cut the list to ten.",
+      },
+    ],
+    tables: [
+      {
+        caption: "Violations over 6,474 days, with 65 expected. The last column fits each model once on the whole sample; n/a means the shortcut does not apply.",
+        head: ["Model", "Violations", "Verdict", "Violations with the shortcut"],
+        rows: [
+          ["GJR-GARCH-t", "75", "Pass", "74"],
+          ["GJR-EVT", "62", "Fails timing", "56"],
+          ["FHS-GJR", "70", "Fails timing", "65"],
+          ["GARCH-t", "79", "Fails timing", "74"],
+          ["EGARCH-t", "79", "Fails timing", "78"],
+          ["FHS-GARCH", "83", "Fails count and timing", "64"],
+          ["FHS-EWMA", "83", "Fails count and timing", "n/a"],
+          ["GARCH-N", "102", "Fails count", "101"],
+          ["Historical simulation", "102", "Fails count and timing", "n/a"],
+          ["EWMA-N", "121", "Fails count", "n/a"],
+        ],
+      },
+    ],
+    figure: "VaR violations in the last 250 days for three of the ten models, with the Basel green, yellow and red zones",
+    figureSrc: "/var/rolling_exceptions.png",
+    next: [
+      "Repeat the test for expected shortfall at 97.5%, the measure bank rules use now.",
+      "Try a ten day horizon.",
+      "Run the same models on other portfolios.",
+    ],
+    repo: "Portfolio-VaR",
+    repoHref: `${GITHUB}/Portfolio-VaR`,
+    notebook: "scripts/reproduce.py",
+    command: "pip install -r requirements.txt && python scripts/reproduce.py",
+  },
+  {
+    slug: "ai-agents-and-luck",
+    tag: "Research integrity",
+    title: "Can you trust a signal an AI agent found?",
+    question:
+      "An AI agent can backtest hundreds of ideas in an afternoon, and the best one will look great by luck. If every test is logged and counted, what is left?",
+    short: "Trying more ideas made real ones harder to confirm: 50% of the time after 100 random tries, 95% after 6 written down first.",
+    status: "Published",
+    updated: "2026-12-31",
+    why: "A single backtest means little without knowing how many others were tried. People forget to report that number, and an AI agent can push it into the hundreds. I built alphaledger so the count cannot be left out: the agent reaches the data only through a gateway that logs every test, including the failures.",
+    data: "Forty synthetic markets of 100 assets over 8 years, half with a real edge planted in them and half pure noise. Then 49 US industry portfolios from the Ken French library, daily from 1990 to 2026.",
+    method: "Two agents work on identical markets. One tries 100 random signals. The other tests 6 ideas fixed before any data existed. Each picks its best signal and opens a hidden holdout once. A pick is certified when its Sharpe ratio, adjusted for the number of independent tries, has at least a 95% chance of being real.",
+    result: "Neither agent had a false signal certified on the 20 noise markets. Where a real edge existed, the random agent got its pick certified half the time and the planned one 95% of the time. On the real industry data, neither pick could be certified.",
+    limit: "I wrote the synthetic markets, the agents and the study. The 6 planned ideas also match the edge I planted, so this is the favorable case for planning ahead. The real data is one history of one market. The gateway counts only the tests that go through it.",
+    problems: [
+      {
+        title: "Luck was easy to find on real data",
+        text: "The random agent's pick looked slightly better in sample, with a Sharpe ratio of 0.46 against 0.42, and then lost money on the holdout. The planned pick, plain industry momentum, stayed positive at 0.28 but was too weak to certify.",
+      },
+      {
+        title: "One hundred tries were not one hundred ideas",
+        text: "Many random signals were close copies of each other. The 100 tries were worth about 38 independent ones, so I count effective tries. Counting all 100 would have raised the bar further than it should be.",
+      },
+      {
+        title: "The log itself could be rewritten",
+        text: "My first ledger chained its records together, but someone could rebuild the whole chain unnoticed. Starting a fresh file also reset the count. I added signing, outside anchoring and a registry.",
+      },
+      {
+        title: "A missing price looked like a bankruptcy",
+        text: "One stock had no price for the latest day, and the backtester booked a 30% delisting loss. It now waits for a gap of at least five trading days.",
+      },
+    ],
+    tables: [
+      {
+        caption: "Controlled study, 20 markets per column. Sharpe ratios are averages for each agent's pick.",
+        head: ["Measure", "Real edge, random", "Real edge, planned", "Noise, random", "Noise, planned"],
+        rows: [
+          ["Ideas tried", "100", "6", "100", "6"],
+          ["Pick certified", "50%", "95%", "0%", "0%"],
+          ["Sharpe in sample", "1.57", "1.49", "0.70", "0.37"],
+          ["Sharpe on the holdout", "1.03", "1.33", "-0.38", "-0.21"],
+        ],
+      },
+      {
+        caption: "49 US industry portfolios. The holdout runs from May 2019 to September 2026.",
+        head: ["Measure", "Planned, 6 ideas", "Random, 100 ideas"],
+        rows: [
+          ["Sharpe in sample", "0.42", "0.46"],
+          ["Sharpe on the holdout", "0.28", "-0.13"],
+          ["Certified", "No", "No"],
+        ],
+      },
+    ],
+    next: [
+      "Give the planned agent wrong ideas and measure what that costs.",
+      "Run the study with a language model choosing the signals.",
+      "Test more real markets, since one history proves little.",
+    ],
+    repo: "alphaledger",
+    repoHref: `${GITHUB}/alphaledger`,
+    notebook: "examples/controlled_study.py",
+    command: "pip install -e .[dev] && python examples/controlled_study.py",
+  },
+  {
     slug: "vix-premium-and-spy-surface",
     tag: "Case study",
     title: "The VIX premium and one day of the SPY surface",
@@ -295,8 +420,6 @@ export const studies: Study[] = [
 ];
 
 export const lab = [
-  { label: "Portfolio VaR: ten models, 25 years out of sample, none passes every test", href: `${GITHUB}/Portfolio-VaR` },
-  { label: "alphaledger: counts every signal an AI agent tries and adjusts for luck", href: `${GITHUB}/alphaledger` },
   { label: "Next-day return prediction: a century of daily data, gone since 2000", href: `${GITHUB}/Stock-Return-Prediction` },
   { label: "Bank VaR audit: cautious on average, thin in a crisis", href: `${GITHUB}/var-confidence-audit` },
   { label: "WorldQuant BRAIN: 874 submitted alphas, and three ideas that failed", href: "https://rxj0102.github.io/#brain" },
@@ -365,20 +488,12 @@ export const projectResults: ProjectResult[] = [
 
 export const projectLessons = [
   {
-    title: "ML views did not beat equal weight",
-    text: "Over 30 years out of sample the machine-learning portfolio had a Sharpe of 0.56 against 0.60 for equal weight on the same assets, and the gap is not significant. The model does rank assets better than chance (rank IC 0.052, t = 2.4), and before costs its Sharpe is 0.68. But it turns over 6.7 times its capital a year, so costs take the gain, and the skill has faded: the IC was 0.10 in 1996-2006 and -0.01 since 2020. Momentum and bond carry views did no better.",
-  },
-  {
     title: "Return prediction stopped working around 2000",
     text: "Across 94 years of daily forecasts, yesterday's return explained 3.1% of next-day market variance from 1970 to 1999, and a one-line regression did that as well as machine learning. Since 2000 boosting has been worse than always predicting zero, and no model beats buy and hold after costs. An earlier version tested one stock for 500 days, which could not have told skill from luck.",
   },
   {
     title: "A strong Sharpe ratio was not enough on BRAIN",
     text: "I have 874 active alphas on WorldQuant BRAIN as of December 31, 2026, but some ideas never passed. My price and volume correlation signal reached a Sharpe of 1.33 with a fitness of 0.55, below the 1.0 bar. Closing that gap at the same Sharpe needs about 3.3 times the return per unit of turnover.",
-  },
-  {
-    title: "The model to beat was GJR-GARCH, not HAR",
-    text: "Over 26 years of walk-forward forecasts, a random forest beat HAR at short horizons under QLIKE but no machine-learning model was significantly better than GJR-GARCH, a 1993 model whose one extra parameter lets falling prices raise variance more than rising ones. What HAR lacked was the asymmetry, not flexibility. An earlier version of this study had HAR winning, because its target overlapped its own inputs.",
   },
 ];
 
