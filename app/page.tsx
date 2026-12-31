@@ -1,7 +1,7 @@
 import Evidence from "@/components/Evidence";
 import LuckMachine from "@/components/LuckMachine";
 import StrategyChart from "@/components/StrategyChart";
-import { about, contact, contests, repoGroups, signals, studies } from "@/content/site";
+import { about, contact, contests, openSource, repoGroups, signals, studies } from "@/content/site";
 import { topShare } from "@/lib/format";
 import luck from "@/content/luck.json";
 import { getResults, num, pct } from "@/lib/results";
@@ -170,6 +170,9 @@ export default async function Home() {
             </div>
           ))}
         </div>
+        <p className="lede" style={{ marginTop: 32 }}>
+          I also have fixes merged into {openSource.map((x, i) => <span key={x.project}>{i ? " and " : ""}<a href={x.href}>{x.project}</a></span>)}, two open source projects I do not own.
+        </p>
         <p style={{ marginTop: 28 }}><a href="/code" className="btn">See all code</a></p>
       </section>
 
