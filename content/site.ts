@@ -628,6 +628,12 @@ export interface Repo {
   best?: boolean; // shown on the homepage
 }
 
+// Fixes merged into projects I do not own.
+export const openSource: { project: string; about: string; fix: string; href: string }[] = [
+  { project: "NautilusTrader", about: "A live trading platform", fix: "Its Kalshi connection could freeze live prices while it refreshed the list of markets. My fix keeps the prices flowing.", href: "https://github.com/nautechsystems/nautilus_trader/pull/5844" },
+  { project: "edgartools", about: "A library for reading SEC filings", fix: "It tried to read files that were not financial data when opening a filing from a folder. My fix makes it read only the right ones.", href: "https://github.com/dgunning/edgartools/pull/2102" },
+];
+
 export const repoGroups: { title: string; repos: Repo[] }[] = [
   {
     title: "Engineering",

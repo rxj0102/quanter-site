@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GITHUB, repoGroups, smaller, studies } from "@/content/site";
+import { GITHUB, openSource, repoGroups, smaller, studies } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Code | Quanter",
@@ -12,6 +12,14 @@ export default function Code() {
       <section className="plain">
         <h1>Code</h1>
         <p className="lede">Every study on this site can be rerun. These are the repositories worth opening first, with the one result each is about.</p>
+      </section>
+      <section className="plain" style={{ paddingTop: 56 }}>
+        <h2 className="h2" style={{ fontSize: 32 }}>Merged into other projects</h2>
+        <div className="more-list">
+          {openSource.map((x) => (
+            <div key={x.project}><h3><a href={x.href}>{x.project}</a></h3><p>{x.about}. {x.fix}</p></div>
+          ))}
+        </div>
       </section>
       {repoGroups.map((g) => (
         <section className="plain" key={g.title} style={{ paddingTop: 56 }}>
