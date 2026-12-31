@@ -44,7 +44,7 @@ export const studies: Study[] = [
       "In a 13 asset portfolio, does a machine learning return forecast add anything over equal weight once it is tested on 30 years of data with realistic costs?",
     short: "No. The model ranked assets better than chance, but trading costs used up the gain and the skill faded after 2010.",
     status: "Published",
-    updated: "2026-12-30",
+    updated: "2026-12-31",
     why: "Machine learning is easy to make look good in a portfolio backtest, because the assets, the optimiser and the costs often change along with the forecast. I wanted a test the model could lose. Every portfolio here shares the same assets, rebalance dates, risk estimate, optimiser and costs. Only the forecast differs, so any gap comes from the forecast.",
     data: "Free data with no API key: Ken French library and FRED series standing in for 13 equity, sector, bond and oil ETFs, daily from July 1990. The first 60 months train the first model. The test runs from October 1996 to September 2026, which is 361 monthly rebalances.",
     method: "One pooled model for all assets, ridge and gradient boosting averaged, on 18 technical features. It is refitted every month on past data only. The scores enter a Black-Litterman model that starts from equal weight, followed by a long-only optimiser with a 30% cap per asset. Trades cost 8 to 15 basis points per side. Settings were fixed before the 30 year run.",
@@ -62,6 +62,14 @@ export const studies: Study[] = [
       {
         title: "A good average hid a dead signal",
         text: "The 30 year average IC looks healthy. Split by period, it was 0.10 in 1996-2006 and 0.13 in 2007-2009, then 0.02 in 2010-2019 and -0.01 since 2020.",
+      },
+      {
+        title: "I needed to know if one lucky setting drove the result",
+        text: "I wrote the rules for four more checks and committed them before running anything. Across 18 combinations of model and portfolio settings, the machine learning portfolio never beat equal weight. Removing one asset at a time put it level or slightly ahead in 6 of 13 runs, by at most 0.03. The forecast skill itself held up in all 22 refits.",
+      },
+      {
+        title: "The signal goes stale within days",
+        text: "Trading one day late cut the Sharpe ratio from 0.56 to 0.50, and five days late to 0.46. A signal that fast has to be traded often, which is exactly what makes it expensive.",
       },
       {
         title: "Some of my own statistics were wrong",
@@ -97,13 +105,30 @@ export const studies: Study[] = [
           ["Mean IC, machine learning", "0.102", "0.126", "0.016", "-0.006"],
         ],
       },
+      {
+        caption: "What happens when trades are made late, on one common sample. Equal weight barely trades, so the delay does not matter to it.",
+        head: ["Trades happen", "Equal weight", "Momentum", "Machine learning"],
+        rows: [
+          ["Same day", "0.59", "0.54", "0.56"],
+          ["1 day late", "0.60", "0.53", "0.50"],
+          ["5 days late", "0.60", "0.53", "0.46"],
+        ],
+      },
+      {
+        caption: "Forecast skill (mean rank IC) in calm and turbulent months. Turbulent means market volatility was above its own past median the day before trading.",
+        head: ["Period", "Calm", "Turbulent"],
+        rows: [
+          ["1996-2009", "0.057", "0.127"],
+          ["2010-2026", "0.050", "-0.033"],
+        ],
+      },
     ],
     figure: "Growth of 1 in excess of Treasury bills, after costs",
     figureSrc: "/alpha-engine/cumulative_excess.png",
     extraFigures: [{ src: "/alpha-engine/rolling_ic.png", caption: "Forecast skill over time: 36 month average rank IC" }],
     next: [
       "Test the same scores in a long-short portfolio, which can use the whole ranking.",
-      "Split the results by market regime, with the regime rule fixed before looking.",
+      "Follow up the regime split. Since 2010 the skill was gone in turbulent months but not in calm ones. With about 100 months on each side and no test of the difference, that is a lead and not a finding.",
       "Choose a turnover rule in advance and test it on data this study has not touched.",
     ],
     repo: "Alpha-Engine",
