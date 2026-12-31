@@ -92,7 +92,7 @@ export const studies: Study[] = [
     ],
     next: [
       "Work out how much risk to take in a contest from the number of entrants and the days left.",
-      "Trade the crypto pick on paper from today, so nothing about it can be chosen with hindsight.",
+      "Follow the crypto pick on paper from January 1, 2027, where nothing can be chosen with hindsight.",
       "Test whether leverage that falls when volatility rises keeps more of the return.",
     ],
     repo: "quanter-pipeline",
@@ -496,21 +496,12 @@ export interface SmallProject {
   href: string;
 }
 
+// Listed on the code page.
 export const smaller: SmallProject[] = [
   {
     title: "Next-day return prediction stopped working around 2000",
     text: "Across 94 years of daily forecasts, yesterday's return explained 3.1% of next-day market variance from 1970 to 1999, and a one-line regression did that as well as machine learning. Since 2000 no model beats buy and hold after costs.",
     href: `${GITHUB}/Stock-Return-Prediction`,
-  },
-  {
-    title: "874 active alphas on WorldQuant BRAIN, and three ideas that failed",
-    text: "One failure is instructive: a price and volume signal with a Sharpe ratio of 1.33 scored 0.55 on fitness against a bar of 1.0, because it traded too much for the return it made. Count as of December 31, 2026.",
-    href: "https://rxj0102.github.io/#brain",
-  },
-  {
-    title: "Bank VaR audit",
-    text: "Checks whether reported risk numbers match what happened next. They were cautious on average and thin in a crisis.",
-    href: `${GITHUB}/var-confidence-audit`,
   },
   {
     title: "Fed sentiment risk monitor",
@@ -526,6 +517,151 @@ export const smaller: SmallProject[] = [
     title: "Model demos",
     text: "Browser versions of the core model in each repository, with inputs you can change.",
     href: "https://rxj0102.github.io",
+  },
+];
+
+export interface Contest {
+  name: string;
+  host: string;
+  rank: number;
+  of: number;
+  score: string;
+  task: string;
+  how: string;
+  href: string;
+}
+
+// Public leaderboard positions, read from the site on RANKED_ON.
+export const RANKED_ON = "2026-12-31";
+const ENS = "https://challengedata.ens.fr/challenges";
+export const contests: Contest[] = [
+  {
+    name: "Insurance premium prediction",
+    host: "Crédit Agricole Assurances",
+    rank: 2,
+    of: 426,
+    score: "Error 5,592.86, best 5,588.03",
+    task: "Predict insurance claims for farms.",
+    how: "The biggest gain came from noticing that the same farms appear in more than one year, and that some claims are exact copies. That is a quirk of this data set. It helps in the contest, but it could not be used to set real prices.",
+    href: `${ENS}/161`,
+  },
+  {
+    name: "Liquid asset performance",
+    host: "QRT",
+    rank: 7,
+    of: 514,
+    score: "Accuracy 0.7565, best 0.7738",
+    task: "Predict how liquid assets move from the returns of less liquid ones.",
+    how: "The days were shuffled. I recovered an approximate order from the data itself and used neighbouring days as extra information. A live trading signal would not have that information.",
+    href: `${ENS}/44`,
+  },
+  {
+    name: "Auction volume prediction",
+    host: "CFM",
+    rank: 6,
+    of: 234,
+    score: "Error 0.3897, best 0.3550",
+    task: "Predict how much of each US stock trades in the closing auction.",
+    how: "Auction volume jumps at month end, at quarterly expiries and when indices rebalance in June. The page numbers the days without dating them, so I matched the pattern to the market calendar and added those events.",
+    href: `${ENS}/60`,
+  },
+  {
+    name: "Guess the stock",
+    host: "CFM",
+    rank: 15,
+    of: 236,
+    score: "Accuracy 0.5597, best 0.7210",
+    task: "Name the stock from a short stretch of order book events.",
+    how: "A neural network on the event sequence. My own tests promised more than the site gave, because the test period behaves differently from the training period. A later network that looked better at home scored lower.",
+    href: `${ENS}/146`,
+  },
+  {
+    name: "End-of-day stock moves",
+    host: "CFM",
+    rank: 22,
+    of: 305,
+    score: "Accuracy 0.4260, best 0.5210",
+    task: "Predict whether a US stock rises, falls or stays flat in the last two hours.",
+    how: "One model predicts whether the price stays flat and a second predicts the direction. The second is trained with ups and downs balanced within each day, so it cannot simply memorise which days went up.",
+    href: `${ENS}/84`,
+  },
+  {
+    name: "Volatility prediction",
+    host: "CFM",
+    rank: 2,
+    of: 24,
+    score: "Error 20.22, best 18.83",
+    task: "Predict the volatility of US stocks over the last two hours of the day.",
+    how: "A small field, so second place says less here than in the others.",
+    href: `${ENS}/22`,
+  },
+];
+
+export const otherContests: { name: string; text: string; href: string }[] = [
+  { name: "WorldQuant BRAIN", text: "874 active alphas as of December 31, 2026, each past the platform's checks for Sharpe ratio, fitness, turnover and overlap.", href: "https://rxj0102.github.io/#brain" },
+  { name: "Numerai", text: "RXJ0102_MED10K has submitted predictions every round since December 2026. Rounds take about three months to score, so the first results come in late February 2027.", href: "https://numer.ai/rxj0102_med10k" },
+  { name: "CrunchDAO", text: "Market neutral equity ranking, with a model that retrains itself on live rounds. No live scores yet.", href: "https://hub.crunchdao.com/competitions/datacrunch-2" },
+];
+
+export interface Signal {
+  claim: string;
+  t: number;
+  detail: string;
+  href: string;
+}
+
+// t-statistics as published by each repository.
+export const signals: Signal[] = [
+  { claim: "Stocks jump when they join the S&P 400", t: 17.6, detail: "6.6% above the market by the next morning, since 2020.", href: `${GITHUB}/index-drift-alpha` },
+  { claim: "VIX sits above the volatility that follows", t: 10.2, detail: "By 4.1 points on average, over 381 periods since 1995.", href: "/research/vix-premium-and-spy-surface" },
+  { claim: "A 1993 volatility model beats the popular HAR", t: 6.7, detail: "At one day ahead, over 26 years.", href: "/research/regime-aware-volatility" },
+  { claim: "Machine learning beats HAR at one day ahead", t: 5.7, detail: "A random forest, over 26 years.", href: "/research/regime-aware-volatility" },
+  { claim: "Using today's index list inflates a backtest", t: 5.4, detail: "It adds 6.8% a year to the size factor.", href: `${GITHUB}/factor-research` },
+  { claim: "Stocks move against late-filing members of Congress", t: 3.4, detail: "By 0.66% over the 20 days after the filing.", href: `${GITHUB}/congressional-trading-alpha` },
+];
+
+export interface Repo {
+  name: string;
+  what: string;
+  result: string;
+  lang: string;
+  best?: boolean; // shown on the homepage
+}
+
+export const repoGroups: { title: string; repos: Repo[] }[] = [
+  {
+    title: "Engineering",
+    repos: [
+      { name: "hft", what: "Trading engine from market data to order, with an order book, risk checks and failure drills. Connected only to a simulated exchange.", result: "115 to 127 ns median reaction time on a shared machine", lang: "C++20", best: true },
+      { name: "limit-order-book-matching-engine", what: "Order book and matching engine, checked by replaying a full real Nasdaq day against a separate Python version.", result: "268.7 million messages read without an error", lang: "C++20", best: true },
+      { name: "alphaledger", what: "Logs every backtest an AI agent runs and adjusts the result for luck.", result: "No false signal certified in 20 noise markets", lang: "Python", best: true },
+      { name: "quanter-pipeline", what: "Runs two paper strategies every day and keeps a log that is never edited.", result: "Feeds the live page of this site", lang: "Python" },
+    ],
+  },
+  {
+    title: "Risk",
+    repos: [
+      { name: "Portfolio-VaR", what: "Ten VaR models refitted on past data only and scored on 25 years.", result: "1 of 10 passes the standard tests", lang: "Python", best: true },
+      { name: "var-confidence-audit", what: "Reads 106 bank-years of risk backtests from 10-K filings.", result: "99% limits broken 2.5 times too often in crisis years", lang: "Python", best: true },
+      { name: "options-vol-surface", what: "36 years of the VIX premium and a full SPY option surface.", result: "VIX too high in 84% of months", lang: "Python", best: true },
+    ],
+  },
+  {
+    title: "Signals",
+    repos: [
+      { name: "index-drift-alpha", what: "658 changes to the S&P 400 and what the price does around them.", result: "6.6% jump, t = 17.6", lang: "Python", best: true },
+      { name: "factor-research", what: "Measures how much a common shortcut flatters a factor backtest.", result: "Size premium drops from 12.5% to 5.7%", lang: "Python", best: true },
+      { name: "Volatility-Forecast-HAR", what: "Eleven volatility models on 6,725 unseen days.", result: "GJR-GARCH beats HAR, t = 6.7", lang: "Python" },
+      { name: "congressional-trading-alpha", what: "37,096 House stock trades read from the official filings.", result: "Late filings point the wrong way, t = 3.4", lang: "Python" },
+    ],
+  },
+  {
+    title: "Finance",
+    repos: [
+      { name: "corporate-fpa-toolkit", what: "Five Below in Excel from the 10-Ks: three statements, a DCF, comparable companies and a memo.", result: "$205 a share against a price of $183", lang: "Excel, Python" },
+      { name: "buyout-underwriting-toolkit", what: "An LBO with a debt schedule and cash sweep, checked against a Python version. Synthetic company.", result: "4.62x in the base case, 0.17x under stress", lang: "Excel, Python" },
+      { name: "structured-credit-cashflow-model", what: "A loan pool with a tranche waterfall and loss simulation. Synthetic loans.", result: "Mezzanine loss 12% once loans pay down", lang: "Python" },
+    ],
   },
 ];
 

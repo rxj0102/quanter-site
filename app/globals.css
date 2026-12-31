@@ -60,6 +60,7 @@ p { text-wrap: pretty; }
 .hero .r { padding-top: 84px; padding-bottom: 36px; display: flex; flex-direction: column; justify-content: flex-end; }
 .hero h1 { font-size: clamp(46px, 6.2vw, 88px); font-weight: 680; font-stretch: 88%; letter-spacing: -0.035em; line-height: 0.96; }
 .hero .l p { margin-top: 26px; font-size: 20px; line-height: 1.5; max-width: 56ch; }
+.hero .l p + p { margin-top: 14px; }
 .hero .r p { font-size: 18px; max-width: 42ch; }
 
 /* The luck experiment */
@@ -92,6 +93,28 @@ button { font: inherit; }
 .study .q { margin-top: 14px; max-width: 54ch; color: var(--soft); }
 .study .links { margin-top: auto; padding-top: 24px; display: flex; gap: 24px; font-size: 16px; }
 .verdict { font-weight: 600; font-size: 18px; line-height: 1.4; max-width: 46ch; margin-bottom: 14px; }
+
+/* Compact result rows */
+.line { border-top: 1px solid var(--rule); }
+.line .l { padding-top: 18px; padding-bottom: 20px; }
+.line .r { padding-top: 18px; padding-bottom: 20px; display: flex; align-items: center; gap: 6px 22px; flex-wrap: wrap; }
+.line h3 { font-size: 21px; line-height: 1.25; letter-spacing: -0.015em; }
+.line h3 a { color: var(--ink); text-decoration: none; }
+.line h3 a:hover { text-decoration: underline; text-decoration-color: var(--blue); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.line .l p { color: var(--soft); margin-top: 3px; max-width: 58ch; }
+.rank { font-size: 34px; font-weight: 640; font-stretch: 88%; letter-spacing: -0.03em; line-height: 1; color: var(--blue); white-space: nowrap; }
+.rank small { font-size: 0.56em; font-weight: 500; letter-spacing: -0.01em; color: var(--soft); font-stretch: 100%; }
+.line.bars .r { padding-left: 0; flex-wrap: nowrap; }
+.sbar { display: block; height: 30px; background: var(--blue); flex: none; }
+.tval { font-size: 20px; font-weight: 640; white-space: nowrap; }
+.after { padding: 24px var(--pad) 72px; border-top: 1px solid var(--rule); }
+.after p { max-width: calc(0.57 * (100vw - 2 * var(--pad)) - 48px); }
+.contest { border-top: 1.5px solid var(--ink); padding: 26px 0 34px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 8px 56px; }
+.contest h2 { font-size: 26px; }
+.contest p { margin-top: 10px; max-width: 74ch; }
+.contest .rank { font-size: 46px; }
+.repos { margin-top: 20px; }
+.repos td { vertical-align: top; }
 
 /* Charts */
 .ev { display: block; width: 100%; height: auto; }
@@ -194,6 +217,13 @@ pre { margin: 14px 0 0; padding: 16px 18px; background: var(--tint); overflow-x:
   .study { border-top: 0; }
   .top .l { padding-top: 40px; padding-bottom: 32px; }
   .top .r { padding-top: 28px; padding-bottom: 36px; }
+  .line { border-top: 0; }
+  .line .l { padding-bottom: 12px; }
+  .line .r { padding-top: 12px; padding-bottom: 12px; }
+  .line.bars .r { padding-left: 0; }
+  .after { border-top: 0; }
+  .after p { max-width: none; }
+  .contest { grid-template-columns: minmax(0, 1fr); }
   .doc { grid-template-columns: minmax(0, 1fr); }
   .toc { display: none; }
   .prose p, .prose li { font-size: 19px; }

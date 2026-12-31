@@ -3,7 +3,9 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/#research", label: "Studies", match: "/research" },
-  { href: "/live", label: "Live strategy", match: "/live" },
+  { href: "/competitions", label: "Competitions", match: "/competitions" },
+  { href: "/live", label: "Live", match: "/live" },
+  { href: "/code", label: "Code", match: "/code" },
   { href: "/method", label: "Method", match: "/method" },
   { href: "/#about", label: "About", match: "" },
 ];
