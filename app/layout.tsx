@@ -29,10 +29,16 @@ const serif = localFont({
   variable: "--font-serif",
 });
 
+const title = "Quanter | When can you trust a backtest?";
+const description =
+  "Strategy and risk studies by Raj Jadhav: why each question was chosen, the data, the problems, the results and the limits. Research and paper trading only.";
+
 export const metadata: Metadata = {
-  title: "Quanter",
-  description:
-    "Independent quantitative research on behavioral signals and regime-aware risk. Research and paper trading only.",
+  metadataBase: new URL("https://quanter-site.vercel.app"),
+  title,
+  description,
+  openGraph: { title, description, type: "website", siteName: "Quanter", images: ["/og.png"] },
+  twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

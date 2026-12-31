@@ -148,11 +148,11 @@ export default async function Home() {
           <div className="wrap row" style={{ gap: 56, alignItems: "center" }}>
             <div className="stack" style={{ flex: "1 1 480px", minWidth: 0, gap: 28 }}>
               <div className="eyebrow">Independent quantitative research</div>
-              <h1 className="h1">Behavioral signals, measured against regime-aware risk.</h1>
+              <h1 className="h1">When can you trust a backtest?</h1>
               <p className="lead" style={{ fontSize: 18, maxWidth: 600 }}>
-                Quanter is a one-person research practice studying how investor behavior and alternative data show up in
-                returns, and how much risk it takes to harvest them. Every result is reproducible, and everything here is
-                research or paper trading.
+                Quanter is my research site. I test trading and risk ideas on free data, with realistic costs,
+                and publish what failed as well as what held up. Everything here is research or paper
+                trading.
               </p>
               <div className="row" style={{ gap: 12 }}>
                 <a href="#research" className="btn primary">Read the research</a>
@@ -210,8 +210,8 @@ export default async function Home() {
           <div className="wrap stack" style={{ gap: 40 }}>
             <SectionHead
               eyebrow="Research desk"
-              title="One strategy in full, and three studies."
-              lead="Start with the strategy case study: why I chose it, the data, the problems and what it achieved. Every memo says why it might be wrong and links to its code."
+              title="Four studies, each with its limits stated."
+              lead="Each one covers why I chose the question, the data, the problems I ran into, what it achieved and what I would test next. Every page also says why it might be wrong and links to its code."
             />
             <div className="row" style={{ gap: 20 }}>
               {studies.map((st) => (
@@ -224,14 +224,12 @@ export default async function Home() {
                   </div>
                   <h3 className="h3">{st.title}</h3>
                   <p className="body">{st.question}</p>
-                  <div className="stack" style={{ gap: 10, fontSize: 14, lineHeight: 1.5, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
-                    <div><span style={{ color: "var(--muted)" }}>Data </span><T>{st.data}</T></div>
-                    <div><span style={{ color: "var(--muted)" }}>Result </span><T>{st.result}</T></div>
-                    <div><span style={{ color: "var(--muted)" }}>Limit </span><T>{st.limit}</T></div>
+                  <div style={{ fontSize: 15, lineHeight: 1.6, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
+                    <span style={{ color: "var(--muted)" }}>Answer </span>{st.short}
                   </div>
                   <div className="row" style={{ gap: 20, marginTop: "auto", fontSize: 14, fontWeight: 500 }}>
-                    <a href={`/research/${st.slug}`} style={{ color: "var(--text)", padding: "10px 0" }}>Read the memo</a>
-                    <a href={st.repoHref} style={{ color: "var(--text)", padding: "10px 0" }}>Code and notebook</a>
+                    <a href={`/research/${st.slug}`} style={{ color: "var(--text)", padding: "10px 0" }}>Read the study</a>
+                    <a href={st.repoHref} style={{ color: "var(--text)", padding: "10px 0" }}>Code</a>
                   </div>
                 </article>
               ))}
