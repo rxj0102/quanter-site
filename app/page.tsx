@@ -10,6 +10,9 @@ export const revalidate = 3600;
 
 const COUNT = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
+const main = studies.filter((s) => !s.minor);
+const more = studies.filter((s) => s.minor);
+
 export default async function Home() {
   const r = await getResults();
   const oos = r?.segments.out_of_sample;
@@ -23,7 +26,7 @@ export default async function Home() {
             <h1>When can you trust a backtest?</h1>
             <p>
               Try enough strategies and one of them will look brilliant by luck. This site is my answer to that problem:{" "}
-              {COUNT[studies.length].toLowerCase()} studies of trading and risk models, each with the test it had to survive.
+              {COUNT[main.length].toLowerCase()} studies of trading and risk models, each with the test it had to survive.
             </p>
           </div>
           <div className="r">
@@ -38,12 +41,12 @@ export default async function Home() {
         <section id="research" aria-labelledby="studies-h">
           <div className="split open">
             <div className="l">
-              <h2 id="studies-h">{COUNT[studies.length] ?? studies.length} studies</h2>
+              <h2 id="studies-h">{COUNT[main.length] ?? main.length} studies</h2>
               <p>Why I asked the question, what broke along the way, and what I would test next are on each page. All of the code and data is public.</p>
             </div>
             <div className="r"><p>What the test showed</p></div>
           </div>
-          {studies.map((s) => (
+          {main.map((s) => (
             <article className="split study" key={s.slug}>
               <div className="l">
                 <h3><a href={`/research/${s.slug}`}>{s.title}</a></h3>
@@ -103,8 +106,14 @@ export default async function Home() {
       </div>
 
       <section id="tools" className="plain" style={{ borderTop: "1.5px solid var(--ink)" }}>
-        <h2 className="h2">Smaller projects</h2>
+        <h2 className="h2">More work</h2>
         <div className="more-list">
+          {more.map((s) => (
+            <div key={s.slug}>
+              <h3><a href={`/research/${s.slug}`}>{s.title}</a></h3>
+              <p>{s.short}</p>
+            </div>
+          ))}
           {smaller.map((x) => (
             <div key={x.title}>
               <h3><a href={x.href}>{x.title}</a></h3>

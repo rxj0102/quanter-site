@@ -23,6 +23,7 @@ export interface Study {
   figure?: string; // caption for figureSrc
   figureSrc?: string; // image under /public, taken from the repository's own output
   short: string; // one line for the homepage
+  minor?: boolean; // listed under more work instead of the main studies
   chart: string; // caption for the main chart, drawn by components/Evidence.tsx
   span: string; // period and size of the test, for the facts list
   why?: string; // case study pages: the reason this question was picked
@@ -38,104 +39,175 @@ export interface Study {
 
 export const studies: Study[] = [
   {
-    slug: "ml-views-multi-asset",
-    title: "A machine learning strategy that lost to equal weight",
-    question:
-      "In a 13 asset portfolio, does a machine learning return forecast add anything over equal weight once it is tested on 30 years of data with realistic costs?",
-    short: "No. The model ranked assets better than chance, but trading costs used up the gain and the skill faded after 2010.",
-    chart: "Growth of 1 above Treasury bills, after costs, October 1996 to September 2026, on a log scale. Blue is the machine learning portfolio, black is equal weight.",
-    span: "30 years, 361 monthly rebalances",
+    slug: "highest-return",
+    title: "What happens if you only chase the highest return?",
+    question: "Trading contests often rank by return and ignore risk. If I always pick whatever has made the most money so far, how much of that return is left on data the pick has not seen?",
+    short: "30 times the money in nine months of crypto, then 81% of it gone. That can win a short contest, but it did not keep the money.",
+    chart: "Growth of 1 in crypto from January 2021 to October 2026, on a log scale, after costs. Blue is the version with the highest past return, black is Bitcoin. The dot marks the peak.",
+    span: "30 years of funds, 6 years of crypto",
     status: "Published",
     updated: "2026-12-31",
-    why: "Machine learning is easy to make look good in a portfolio backtest, because the assets, the optimiser and the costs often change along with the forecast. I wanted a test the model could lose. Every portfolio here shares the same assets, rebalance dates, risk estimate, optimiser and costs. Only the forecast differs, so any gap comes from the forecast.",
-    data: "Free data with no API key: Ken French library and FRED series standing in for 13 equity, sector, bond and oil ETFs, daily from July 1990. The first 60 months train the first model. The test runs from October 1996 to September 2026, which is 361 monthly rebalances.",
-    method: "One pooled model for all assets, ridge and gradient boosting averaged, on 18 technical features. It is refitted every month on past data only. The scores enter a Black-Litterman model that starts from equal weight, followed by a long-only optimiser with a 30% cap per asset. Trades cost 8 to 15 basis points per side. Settings were fixed before the 30 year run.",
-    result: "No. After costs the machine learning portfolio had a Sharpe ratio of 0.56 against 0.60 for equal weight, and the gap is not significant (p = 0.63). The model does rank assets better than chance (rank IC 0.052, t = 2.4), and before costs its Sharpe was 0.68. Trading 6.7 times its capital a year used up that gain, and almost all of the skill came before 2010.",
-    limit: "The series are stand-ins, not tradable funds: oil has no futures roll and the corporate bond series ignores defaults. Costs from the ETF era are applied to the 1990s. Nine of the 13 assets are equities, and a long-only portfolio can use only part of a ranking. Thirty years still cannot separate a small positive edge from a small negative one.",
+    why: "I enter trading competitions, and in some of them the score is the return and nothing else. That changes what a sensible entry looks like, because a big loss costs no more than a small one. I wanted to know what that kind of goal picks, and what happens to someone who follows it with real savings.",
+    data: "Two free sets that are already in my repositories. Funds: daily returns of stand-ins for 13 US listed ETFs from July 1990 to September 2026. Crypto: daily prices of 589 Binance coins from August 2017 to October 2026, including the ones that later stopped trading.",
+    method: "Every version buys the few assets that rose the most and may borrow up to three times its money. I tried 72 versions on funds and 64 on crypto. Each January for funds, and each quarter for crypto, I switched to the version with the highest return so far and recorded what it earned next. Trades happen one day after the signal, cost 10 basis points and pay interest on borrowed money. The rules were committed before the first run.",
+    result: "In crypto the pick turned 1 into 30 by September 2021, then lost 81% of that. It ended at 5.6, against 2.7 for Bitcoin, and every bit of its lead comes from 2021. In funds it turned 1 into 26 over 30 years, more than 18 for the S&P 500 and less than 37 for simply holding the NASDAQ 100. Both gaps to the benchmark are within the range of luck.",
+    limit: "One boom decides the crypto result, so there is really one observation. The funds are stand-ins for years before the ETFs existed. Small coins may not trade at the closing price in size. I looked at the peak and split the crypto gain by date after seeing the results.",
     problems: [
       {
-        title: "The first version could not have worked",
-        text: "It trained a separate model for each asset on about 24 independent observations and tested on three years. I pooled the assets into one model, which raised the training set to between 754 and 5,460 asset-months, and made the test ten times longer. I also removed the regime switch and the GARCH model, because the evidence could not support their extra thresholds.",
+        title: "The headline number came from one boom",
+        text: "My first look showed 34% a year, almost twice Bitcoin. Before writing it up I asked where the gain came from. Start the same strategy in April 2021 and it loses 18%. Start it in 2022 and it loses 70%, while Bitcoin rises 68%.",
       },
       {
-        title: "Trading costs erased the edge",
-        text: "The model changes its mind quickly, so I tested moving only a quarter of the way to each new target. Turnover fell from 6.7 to 1.6 times a year and the Sharpe ratio rose to 0.59. Equal weight still came out ahead. This check was added after the main result, so I treat it as an explanation and not as new evidence.",
+        title: "Past return promised far too much",
+        text: "When I picked them, the fund versions had grown by 33% a year on average. What followed was 11.6% a year.",
       },
       {
-        title: "A good average hid a dead signal",
-        text: "The 30 year average IC looks healthy. Split by period, it was 0.10 in 1996-2006 and 0.13 in 2007-2009, then 0.02 in 2010-2019 and -0.01 since 2020.",
+        title: "Borrowing more made less",
+        text: "Holding the NASDAQ 100 at three times its daily move made 4.8% a year, against 12.9% without borrowing, and it lost 99.99% at its worst. After a loss that deep, no realistic gain brings the money back.",
       },
       {
-        title: "I needed to know if one lucky setting drove the result",
-        text: "I wrote the rules for four more checks and committed them before running anything. Across 18 combinations of model and portfolio settings, the machine learning portfolio never beat equal weight. Removing one asset at a time put it level or slightly ahead in 6 of 13 runs, by at most 0.03. The forecast skill itself held up in all 22 refits.",
-      },
-      {
-        title: "The signal goes stale within days",
-        text: "Trading one day late cut the Sharpe ratio from 0.56 to 0.50, and five days late to 0.46. A signal that fast has to be traded often, which is exactly what makes it expensive.",
-      },
-      {
-        title: "Some of my own statistics were wrong",
-        text: "An earlier version reported t-statistics near 100 from overlapping windows and used a mislabelled Deflated Sharpe Ratio. I deleted the first, corrected the second, and listed both in the repository.",
+        title: "Most versions were wiped out",
+        text: "30 of the 64 crypto versions lost more than 90% on unseen data, and only 2 beat Bitcoin. Someone who tried several and showed the best one would look like a genius.",
       },
     ],
     tables: [
       {
-        caption: "After costs, October 1996 to September 2026. Sharpe ratios are in excess of Treasury bills.",
-        head: ["Portfolio", "Excess return", "Volatility", "Sharpe", "Max drawdown", "Turnover a year"],
+        caption: "Funds on unseen data, January 1997 to September 2026. The last two columns count three month windows, which is about the length of a contest.",
+        head: ["Holding", "Growth a year", "1 becomes", "Deepest fall", "Windows above +25%", "Windows below -25%"],
         rows: [
-          ["Equal weight", "8.2%", "13.7%", "0.60", "-44%", "0.2x"],
-          ["Inverse volatility", "6.6%", "9.2%", "0.72", "-28%", "0.4x"],
-          ["Momentum", "8.3%", "15.3%", "0.54", "-42%", "2.6x"],
-          ["Machine learning", "6.9%", "12.3%", "0.56", "-36%", "6.7x"],
+          ["Highest return pick", "11.6%", "26.3", "-86%", "20%", "9%"],
+          ["S&P 500", "10.3%", "18.3", "-55%", "0%", "1%"],
+          ["NASDAQ 100", "12.9%", "37.0", "-83%", "4%", "3%"],
+          ["NASDAQ 100, 3x", "4.8%", "4.1", "-100%", "28%", "16%"],
         ],
       },
       {
-        caption: "Sharpe ratio when the cost assumption changes.",
-        head: ["Costs", "Equal weight", "Momentum", "Machine learning"],
+        caption: "Crypto on unseen data, January 2021 to October 2026.",
+        head: ["Holding", "Growth a year", "1 becomes", "Since January 2022", "Deepest fall"],
         rows: [
-          ["None", "0.60", "0.58", "0.68"],
-          ["Base case", "0.60", "0.54", "0.56"],
-          ["Double", "0.59", "0.51", "0.44"],
-        ],
-      },
-      {
-        caption: "The same test split by period.",
-        head: ["Measure", "1996-2006", "2007-2009", "2010-2019", "2020-2026"],
-        rows: [
-          ["Sharpe, equal weight", "0.64", "0.03", "0.87", "0.63"],
-          ["Sharpe, machine learning", "0.69", "0.14", "0.79", "0.42"],
-          ["Mean IC, machine learning", "0.102", "0.126", "0.016", "-0.006"],
-        ],
-      },
-      {
-        caption: "What happens when trades are made late, on one common sample. Equal weight barely trades, so the delay does not matter to it.",
-        head: ["Trades happen", "Equal weight", "Momentum", "Machine learning"],
-        rows: [
-          ["Same day", "0.59", "0.54", "0.56"],
-          ["1 day late", "0.60", "0.53", "0.50"],
-          ["5 days late", "0.60", "0.53", "0.46"],
-        ],
-      },
-      {
-        caption: "Forecast skill (mean rank IC) in calm and turbulent months. Turbulent means market volatility was above its own past median the day before trading.",
-        head: ["Period", "Calm", "Turbulent"],
-        rows: [
-          ["1996-2009", "0.057", "0.127"],
-          ["2010-2026", "0.050", "-0.033"],
+          ["Highest return pick", "34.3%", "5.59", "0.30", "-85%"],
+          ["Bitcoin", "18.4%", "2.68", "1.68", "-77%"],
         ],
       },
     ],
-    figure: "Forecast skill over time: 36 month average rank IC",
-    figureSrc: "/alpha-engine/rolling_ic.png",
     next: [
-      "Test the same scores in a long-short portfolio, which can use the whole ranking.",
-      "Follow up the regime split. Since 2010 the skill was gone in turbulent months but not in calm ones. With about 100 months on each side and no test of the difference, that is a lead and not a finding.",
-      "Choose a turnover rule in advance and test it on data this study has not touched.",
+      "Work out how much risk to take in a contest from the number of entrants and the days left.",
+      "Trade the crypto pick on paper from today, so nothing about it can be chosen with hindsight.",
+      "Test whether leverage that falls when volatility rises keeps more of the return.",
     ],
-    repo: "Alpha-Engine",
-    repoHref: `${GITHUB}/Alpha-Engine`,
+    repo: "quanter-pipeline",
+    repoHref: `${GITHUB}/quanter-pipeline/tree/main/studies/max_return`,
+    notebook: "studies/max_return/study.py",
+    command: "pip install numpy pandas && python studies/max_return/study.py",
+  },
+  {
+    slug: "vix-premium-and-spy-surface",
+    title: "The VIX premium and one day of the SPY surface",
+    question:
+      "Does VIX overstate the volatility that follows, does it still forecast it, and what does a full SPY surface imply once it is built without assuming a rate or dividend?",
+    short: "Yes, in 84% of months since 1995. Selling that gap pays, until a crash takes a large part of it back.",
+    why: "My first version of this project compared GARCH with an implied volatility that I had simulated as the GARCH forecast plus two points. It then reported that implied volatility trades about two points above GARCH, so the answer was built into the question. I rebuilt it on 36 years of real VIX and S&P 500 closes to ask the question properly, and used one real SPY option chain to see what the surface adds.",
+    chart: "VIX minus the volatility that followed over the next 21 trading days, in volatility points, for 381 periods from 1995 to 2026. Blue bars are the periods when VIX was too low.",
+    span: "31 years, 381 periods",
+    status: "Published",
+    updated: "2026-12-31",
+    data: "Daily VIX and S&P 500 closes, 1990 to 2026 (Yahoo Finance). One SPY option chain at 11:14 New York time on 2026-11-17 (Cboe delayed quotes, 7,120 quotes, 18 expiries usable) with that day's Treasury curve (FRED). All committed in the repository.",
+    method: "381 non-overlapping 21 trading day blocks from 1995; VIX squared against the realized variance of the next 21 returns, with a GARCH(1,1) refit each year on past data as the competing forecast. For the surface: Treasury discounting, parity forwards at the strikes where calls and puts are closest in price, Black-76 vols of out-of-the-money quotes, one Heston fit against SVI per expiry, static arbitrage checks, and densities checked against put spreads.",
+    result: "Yes. VIX was above the volatility that followed in 84% of 381 blocks, by 4.1 vol points on average (t 10.2). Selling variance at VIX squared earned a Sharpe ratio of 0.85 with skewness -4.2, and the three worst blocks lost an amount equal to a quarter of the whole sample's profit. As a forecast, VIX is not significantly worse than GARCH and carries information that past returns do not.",
+    limit: "The surface is one day; free feeds serve only the current chain. SPY options are American, so parity forwards are estimates, and a regression of call minus put on the strike gave negative rates and was replaced, which the repository discloses. The variance strategy ignores trading costs and margin, and its tail losses are the point.",
+    repo: "options-vol-surface",
+    repoHref: `${GITHUB}/options-vol-surface`,
     notebook: "scripts/reproduce.py",
     command: "uv sync && uv run python scripts/reproduce.py",
+    problems: [
+      {
+        title: "The first comparison was circular",
+        text: "Simulated implied volatility cannot tell you anything about the real premium. I replaced it with real data and wrote the mistake into the repository's corrections section.",
+      },
+      {
+        title: "My forwards implied negative interest rates",
+        text: "I first estimated each forward by regressing call minus put on the strike. SPY options are American, so in-the-money puts carry an early exercise premium that bends that line, and every expiry came out with a negative rate. I switched to the five strikes where the call and put prices are closest, where that premium is small.",
+      },
+      {
+        title: "Free option data was often unusable",
+        text: "Yahoo returned zero bids and asks outside market hours. I moved to the Cboe delayed feed and committed the snapshot, so the result can be rerun.",
+      },
+      {
+        title: "One model could not fit every expiry",
+        text: "A single Heston fit misses by 0.83 vol points overall and by 1.22 on expiries under 55 days. Fitting SVI to each expiry cuts the miss to 0.18, at the cost of many more parameters.",
+      },
+    ],
+    tables: [
+      {
+        caption: "Forecasts of the variance over the next 21 trading days. Lower MSE and QLIKE are better. MSE is x 1e-4.",
+        head: ["Forecast", "Mean forecast vol", "MSE", "QLIKE", "R2"],
+        rows: [
+          ["VIX squared", "20.0", "23.48", "0.327", "0.50"],
+          ["GARCH(1,1), refit yearly", "16.5", "22.86", "0.300", "0.48"],
+          ["Trailing 21 day realized", "16.0", "33.61", "0.454", "0.38"],
+        ],
+      },
+    ],
+    figure: "VIX against the volatility that followed, and the running profit from selling the gap, 1995 to 2026",
+    figureSrc: "/vix/vix_vs_realized.png",
+    extraFigures: [{ src: "/vix/smiles.png", caption: "One day of SPY implied volatility, with SVI and Heston fits" }],
+    next: [
+      "Add trading costs and margin to the variance selling strategy.",
+      "Test whether the gap between VIX and realized volatility predicts stock returns.",
+      "Collect more option snapshots, since one day says nothing about how the surface moves.",
+    ],
+  },
+  {
+    slug: "regime-aware-volatility",
+    title: "Can machine learning beat HAR at forecasting volatility?",
+    question: "Do lasso, random forest and gradient boosting forecast US equity variance better out of sample than HAR, a simple regression on the last day, week and month?",
+    short: "Sometimes, but an older model, GJR-GARCH, beats HAR at short horizons and no machine learning model significantly beats it.",
+    chart: "QLIKE forecast loss compared with HAR. The number in each circle is the forecast horizon in trading days. A filled blue circle is significantly better than HAR at the 5% level.",
+    span: "26 years, 6,725 days",
+    status: "Published",
+    updated: "2026-12-31",
+    data: "Free open data: daily US market total return from the Ken French library and VIX from FRED, 1990-01-02 to 2026-09-30. Every model is refitted each January on earlier data only; forecasts run from 2000 (6725 out-of-sample days).",
+    method: "Target: the mean squared daily return over the next 1, 5 or 22 days, which never overlaps the inputs. Eleven models: no change, EWMA, GARCH, GJR-GARCH, a VIX regression, HAR, HAR with VIX and leverage, lasso, random forest, gradient boosting and a blend. Compared with QLIKE and squared error, Diebold-Mariano tests against HAR with Newey-West errors.",
+    result: "Sometimes, and HAR was the wrong model to compare against. A random forest beats HAR at 1 and 5 days under QLIKE (t = -5.7 and -2.9) but not at 22 days and not under squared error. GJR-GARCH, a 1993 model in which falling prices raise variance more than rising ones, beats HAR at 1 and 5 days (t = -6.7 and -4.7), and no machine learning model is significantly better than it at any horizon.",
+    limit: "One asset. Squared daily returns are a noisy proxy for variance, and free intraday history is not available. The comparison against GJR-GARCH and the log models were added after seeing the first results, and the repository says so.",
+    figure: "The same comparison for every model in the study",
+    repo: "Volatility-Forecast-HAR",
+    repoHref: `${GITHUB}/Volatility-Forecast-HAR`,
+    notebook: "scripts/reproduce.py",
+    command: "pip install -r requirements.txt && python scripts/reproduce.py",
+    why: "The first version of this project reported an R squared above 0.7 and said HAR wins. That was too good for volatility, and it turned out the target shared four of its five days with the inputs. I rebuilt the study to find out what is left once that overlap is gone.",
+    problems: [
+      {
+        title: "The target overlapped its inputs",
+        text: "Forecasting tomorrow's 5 day rolling volatility mostly means repeating today's. The target is now the variance of the next 1, 5 or 22 days, which never overlaps the data the forecast uses.",
+      },
+      {
+        title: "I had compared against the wrong model",
+        text: "HAR was the benchmark, but GJR-GARCH turned out to be the model to beat. I added a direct comparison and labelled it as added after the first run.",
+      },
+      {
+        title: "Near-zero forecasts dominated the loss",
+        text: "Regressions in levels sometimes forecast almost no variance on calm days, which QLIKE punishes heavily. My first floor rule did not stop that, so I changed it once and disclosed it. Refitting the VIX regression in logs fixed the cause: VIX alone then beats HAR at 1 and 5 days (t = -6.2 and -3.8).",
+      },
+    ],
+    tables: [
+      {
+        caption: "QLIKE loss relative to HAR, with the Diebold-Mariano t-statistic in brackets. Negative is better than HAR.",
+        head: ["Model", "1 day", "5 days", "22 days"],
+        rows: [
+          ["GJR-GARCH", "-0.056 (-6.7)", "-0.036 (-4.7)", "-0.017 (-1.6)"],
+          ["Random forest", "-0.057 (-5.7)", "-0.029 (-2.9)", "+0.024 (+1.1)"],
+          ["Lasso", "+0.133 (+4.8)", "+0.027 (+1.5)", "-0.007 (-0.5)"],
+          ["Gradient boosting", "+0.102 (+2.7)", "+0.053 (+1.7)", "+0.102 (+2.5)"],
+        ],
+      },
+    ],
+    figureSrc: "/vol/qlike.png",
+    next: [
+      "Use range-based variance from daily highs and lows, a less noisy target that is still free.",
+      "Transform the target for the tree models, which was only tried for the linear ones.",
+      "Repeat the test on other assets.",
+    ],
   },
   {
     slug: "var-models-backtest",
@@ -265,113 +337,105 @@ export const studies: Study[] = [
     command: "pip install -e .[dev] && python examples/controlled_study.py",
   },
   {
-    slug: "vix-premium-and-spy-surface",
-    title: "The VIX premium and one day of the SPY surface",
+    slug: "ml-views-multi-asset",
+    title: "A machine learning strategy that lost to equal weight",
     question:
-      "Does VIX overstate the volatility that follows, does it still forecast it, and what does a full SPY surface imply once it is built without assuming a rate or dividend?",
-    short: "Yes, in 84% of months since 1995. Selling that gap pays, until a crash takes a large part of it back.",
-    why: "My first version of this project compared GARCH with an implied volatility that I had simulated as the GARCH forecast plus two points. It then reported that implied volatility trades about two points above GARCH, so the answer was built into the question. I rebuilt it on 36 years of real VIX and S&P 500 closes to ask the question properly, and used one real SPY option chain to see what the surface adds.",
-    chart: "VIX minus the volatility that followed over the next 21 trading days, in volatility points, for 381 periods from 1995 to 2026. Blue bars are the periods when VIX was too low.",
-    span: "31 years, 381 periods",
+      "In a 13 asset portfolio, does a machine learning return forecast add anything over equal weight once it is tested on 30 years of data with realistic costs?",
+    short: "No. The model ranked assets better than chance, but trading costs used up the gain and the skill faded after 2010.",
+    chart: "Growth of 1 above Treasury bills, after costs, October 1996 to September 2026, on a log scale. Blue is the machine learning portfolio, black is equal weight.",
+    span: "30 years, 361 monthly rebalances",
+    minor: true,
     status: "Published",
     updated: "2026-12-31",
-    data: "Daily VIX and S&P 500 closes, 1990 to 2026 (Yahoo Finance). One SPY option chain at 11:14 New York time on 2026-11-17 (Cboe delayed quotes, 7,120 quotes, 18 expiries usable) with that day's Treasury curve (FRED). All committed in the repository.",
-    method: "381 non-overlapping 21 trading day blocks from 1995; VIX squared against the realized variance of the next 21 returns, with a GARCH(1,1) refit each year on past data as the competing forecast. For the surface: Treasury discounting, parity forwards at the strikes where calls and puts are closest in price, Black-76 vols of out-of-the-money quotes, one Heston fit against SVI per expiry, static arbitrage checks, and densities checked against put spreads.",
-    result: "Yes. VIX was above the volatility that followed in 84% of 381 blocks, by 4.1 vol points on average (t 10.2). Selling variance at VIX squared earned a Sharpe ratio of 0.85 with skewness -4.2, and the three worst blocks lost an amount equal to a quarter of the whole sample's profit. As a forecast, VIX is not significantly worse than GARCH and carries information that past returns do not.",
-    limit: "The surface is one day; free feeds serve only the current chain. SPY options are American, so parity forwards are estimates, and a regression of call minus put on the strike gave negative rates and was replaced, which the repository discloses. The variance strategy ignores trading costs and margin, and its tail losses are the point.",
-    repo: "options-vol-surface",
-    repoHref: `${GITHUB}/options-vol-surface`,
+    why: "Machine learning is easy to make look good in a portfolio backtest, because the assets, the optimiser and the costs often change along with the forecast. I wanted a test the model could lose. Every portfolio here shares the same assets, rebalance dates, risk estimate, optimiser and costs. Only the forecast differs, so any gap comes from the forecast.",
+    data: "Free data with no API key: Ken French library and FRED series standing in for 13 equity, sector, bond and oil ETFs, daily from July 1990. The first 60 months train the first model. The test runs from October 1996 to September 2026, which is 361 monthly rebalances.",
+    method: "One pooled model for all assets, ridge and gradient boosting averaged, on 18 technical features. It is refitted every month on past data only. The scores enter a Black-Litterman model that starts from equal weight, followed by a long-only optimiser with a 30% cap per asset. Trades cost 8 to 15 basis points per side. Settings were fixed before the 30 year run.",
+    result: "No. After costs the machine learning portfolio had a Sharpe ratio of 0.56 against 0.60 for equal weight, and the gap is not significant (p = 0.63). The model does rank assets better than chance (rank IC 0.052, t = 2.4), and before costs its Sharpe was 0.68. Trading 6.7 times its capital a year used up that gain, and almost all of the skill came before 2010.",
+    limit: "The series are stand-ins, not tradable funds: oil has no futures roll and the corporate bond series ignores defaults. Costs from the ETF era are applied to the 1990s. Nine of the 13 assets are equities, and a long-only portfolio can use only part of a ranking. Thirty years still cannot separate a small positive edge from a small negative one.",
+    problems: [
+      {
+        title: "The first version could not have worked",
+        text: "It trained a separate model for each asset on about 24 independent observations and tested on three years. I pooled the assets into one model, which raised the training set to between 754 and 5,460 asset-months, and made the test ten times longer. I also removed the regime switch and the GARCH model, because the evidence could not support their extra thresholds.",
+      },
+      {
+        title: "Trading costs erased the edge",
+        text: "The model changes its mind quickly, so I tested moving only a quarter of the way to each new target. Turnover fell from 6.7 to 1.6 times a year and the Sharpe ratio rose to 0.59. Equal weight still came out ahead. This check was added after the main result, so I treat it as an explanation and not as new evidence.",
+      },
+      {
+        title: "A good average hid a dead signal",
+        text: "The 30 year average IC looks healthy. Split by period, it was 0.10 in 1996-2006 and 0.13 in 2007-2009, then 0.02 in 2010-2019 and -0.01 since 2020.",
+      },
+      {
+        title: "I needed to know if one lucky setting drove the result",
+        text: "I wrote the rules for four more checks and committed them before running anything. Across 18 combinations of model and portfolio settings, the machine learning portfolio never beat equal weight. Removing one asset at a time put it level or slightly ahead in 6 of 13 runs, by at most 0.03. The forecast skill itself held up in all 22 refits.",
+      },
+      {
+        title: "The signal goes stale within days",
+        text: "Trading one day late cut the Sharpe ratio from 0.56 to 0.50, and five days late to 0.46. A signal that fast has to be traded often, which is exactly what makes it expensive.",
+      },
+      {
+        title: "Some of my own statistics were wrong",
+        text: "An earlier version reported t-statistics near 100 from overlapping windows and used a mislabelled Deflated Sharpe Ratio. I deleted the first, corrected the second, and listed both in the repository.",
+      },
+    ],
+    tables: [
+      {
+        caption: "After costs, October 1996 to September 2026. Sharpe ratios are in excess of Treasury bills.",
+        head: ["Portfolio", "Excess return", "Volatility", "Sharpe", "Max drawdown", "Turnover a year"],
+        rows: [
+          ["Equal weight", "8.2%", "13.7%", "0.60", "-44%", "0.2x"],
+          ["Inverse volatility", "6.6%", "9.2%", "0.72", "-28%", "0.4x"],
+          ["Momentum", "8.3%", "15.3%", "0.54", "-42%", "2.6x"],
+          ["Machine learning", "6.9%", "12.3%", "0.56", "-36%", "6.7x"],
+        ],
+      },
+      {
+        caption: "Sharpe ratio when the cost assumption changes.",
+        head: ["Costs", "Equal weight", "Momentum", "Machine learning"],
+        rows: [
+          ["None", "0.60", "0.58", "0.68"],
+          ["Base case", "0.60", "0.54", "0.56"],
+          ["Double", "0.59", "0.51", "0.44"],
+        ],
+      },
+      {
+        caption: "The same test split by period.",
+        head: ["Measure", "1996-2006", "2007-2009", "2010-2019", "2020-2026"],
+        rows: [
+          ["Sharpe, equal weight", "0.64", "0.03", "0.87", "0.63"],
+          ["Sharpe, machine learning", "0.69", "0.14", "0.79", "0.42"],
+          ["Mean IC, machine learning", "0.102", "0.126", "0.016", "-0.006"],
+        ],
+      },
+      {
+        caption: "What happens when trades are made late, on one common sample. Equal weight barely trades, so the delay does not matter to it.",
+        head: ["Trades happen", "Equal weight", "Momentum", "Machine learning"],
+        rows: [
+          ["Same day", "0.59", "0.54", "0.56"],
+          ["1 day late", "0.60", "0.53", "0.50"],
+          ["5 days late", "0.60", "0.53", "0.46"],
+        ],
+      },
+      {
+        caption: "Forecast skill (mean rank IC) in calm and turbulent months. Turbulent means market volatility was above its own past median the day before trading.",
+        head: ["Period", "Calm", "Turbulent"],
+        rows: [
+          ["1996-2009", "0.057", "0.127"],
+          ["2010-2026", "0.050", "-0.033"],
+        ],
+      },
+    ],
+    figure: "Forecast skill over time: 36 month average rank IC",
+    figureSrc: "/alpha-engine/rolling_ic.png",
+    next: [
+      "Test the same scores in a long-short portfolio, which can use the whole ranking.",
+      "Follow up the regime split. Since 2010 the skill was gone in turbulent months but not in calm ones. With about 100 months on each side and no test of the difference, that is a lead and not a finding.",
+      "Choose a turnover rule in advance and test it on data this study has not touched.",
+    ],
+    repo: "Alpha-Engine",
+    repoHref: `${GITHUB}/Alpha-Engine`,
     notebook: "scripts/reproduce.py",
     command: "uv sync && uv run python scripts/reproduce.py",
-    problems: [
-      {
-        title: "The first comparison was circular",
-        text: "Simulated implied volatility cannot tell you anything about the real premium. I replaced it with real data and wrote the mistake into the repository's corrections section.",
-      },
-      {
-        title: "My forwards implied negative interest rates",
-        text: "I first estimated each forward by regressing call minus put on the strike. SPY options are American, so in-the-money puts carry an early exercise premium that bends that line, and every expiry came out with a negative rate. I switched to the five strikes where the call and put prices are closest, where that premium is small.",
-      },
-      {
-        title: "Free option data was often unusable",
-        text: "Yahoo returned zero bids and asks outside market hours. I moved to the Cboe delayed feed and committed the snapshot, so the result can be rerun.",
-      },
-      {
-        title: "One model could not fit every expiry",
-        text: "A single Heston fit misses by 0.83 vol points overall and by 1.22 on expiries under 55 days. Fitting SVI to each expiry cuts the miss to 0.18, at the cost of many more parameters.",
-      },
-    ],
-    tables: [
-      {
-        caption: "Forecasts of the variance over the next 21 trading days. Lower MSE and QLIKE are better. MSE is x 1e-4.",
-        head: ["Forecast", "Mean forecast vol", "MSE", "QLIKE", "R2"],
-        rows: [
-          ["VIX squared", "20.0", "23.48", "0.327", "0.50"],
-          ["GARCH(1,1), refit yearly", "16.5", "22.86", "0.300", "0.48"],
-          ["Trailing 21 day realized", "16.0", "33.61", "0.454", "0.38"],
-        ],
-      },
-    ],
-    figure: "VIX against the volatility that followed, and the running profit from selling the gap, 1995 to 2026",
-    figureSrc: "/vix/vix_vs_realized.png",
-    extraFigures: [{ src: "/vix/smiles.png", caption: "One day of SPY implied volatility, with SVI and Heston fits" }],
-    next: [
-      "Add trading costs and margin to the variance selling strategy.",
-      "Test whether the gap between VIX and realized volatility predicts stock returns.",
-      "Collect more option snapshots, since one day says nothing about how the surface moves.",
-    ],
-  },
-  {
-    slug: "regime-aware-volatility",
-    title: "Can machine learning beat HAR at forecasting volatility?",
-    question: "Do lasso, random forest and gradient boosting forecast US equity variance better out of sample than HAR, a simple regression on the last day, week and month?",
-    short: "Sometimes, but an older model, GJR-GARCH, beats HAR at short horizons and no machine learning model significantly beats it.",
-    chart: "QLIKE forecast loss compared with HAR. The number in each circle is the forecast horizon in trading days. A filled blue circle is significantly better than HAR at the 5% level.",
-    span: "26 years, 6,725 days",
-    status: "Published",
-    updated: "2026-12-31",
-    data: "Free open data: daily US market total return from the Ken French library and VIX from FRED, 1990-01-02 to 2026-09-30. Every model is refitted each January on earlier data only; forecasts run from 2000 (6725 out-of-sample days).",
-    method: "Target: the mean squared daily return over the next 1, 5 or 22 days, which never overlaps the inputs. Eleven models: no change, EWMA, GARCH, GJR-GARCH, a VIX regression, HAR, HAR with VIX and leverage, lasso, random forest, gradient boosting and a blend. Compared with QLIKE and squared error, Diebold-Mariano tests against HAR with Newey-West errors.",
-    result: "Sometimes, and HAR was the wrong model to compare against. A random forest beats HAR at 1 and 5 days under QLIKE (t = -5.7 and -2.9) but not at 22 days and not under squared error. GJR-GARCH, a 1993 model in which falling prices raise variance more than rising ones, beats HAR at 1 and 5 days (t = -6.7 and -4.7), and no machine learning model is significantly better than it at any horizon.",
-    limit: "One asset. Squared daily returns are a noisy proxy for variance, and free intraday history is not available. The comparison against GJR-GARCH and the log models were added after seeing the first results, and the repository says so.",
-    figure: "The same comparison for every model in the study",
-    repo: "Volatility-Forecast-HAR",
-    repoHref: `${GITHUB}/Volatility-Forecast-HAR`,
-    notebook: "scripts/reproduce.py",
-    command: "pip install -r requirements.txt && python scripts/reproduce.py",
-    why: "The first version of this project reported an R squared above 0.7 and said HAR wins. That was too good for volatility, and it turned out the target shared four of its five days with the inputs. I rebuilt the study to find out what is left once that overlap is gone.",
-    problems: [
-      {
-        title: "The target overlapped its inputs",
-        text: "Forecasting tomorrow's 5 day rolling volatility mostly means repeating today's. The target is now the variance of the next 1, 5 or 22 days, which never overlaps the data the forecast uses.",
-      },
-      {
-        title: "I had compared against the wrong model",
-        text: "HAR was the benchmark, but GJR-GARCH turned out to be the model to beat. I added a direct comparison and labelled it as added after the first run.",
-      },
-      {
-        title: "Near-zero forecasts dominated the loss",
-        text: "Regressions in levels sometimes forecast almost no variance on calm days, which QLIKE punishes heavily. My first floor rule did not stop that, so I changed it once and disclosed it. Refitting the VIX regression in logs fixed the cause: VIX alone then beats HAR at 1 and 5 days (t = -6.2 and -3.8).",
-      },
-    ],
-    tables: [
-      {
-        caption: "QLIKE loss relative to HAR, with the Diebold-Mariano t-statistic in brackets. Negative is better than HAR.",
-        head: ["Model", "1 day", "5 days", "22 days"],
-        rows: [
-          ["GJR-GARCH", "-0.056 (-6.7)", "-0.036 (-4.7)", "-0.017 (-1.6)"],
-          ["Random forest", "-0.057 (-5.7)", "-0.029 (-2.9)", "+0.024 (+1.1)"],
-          ["Lasso", "+0.133 (+4.8)", "+0.027 (+1.5)", "-0.007 (-0.5)"],
-          ["Gradient boosting", "+0.102 (+2.7)", "+0.053 (+1.7)", "+0.102 (+2.5)"],
-        ],
-      },
-    ],
-    figureSrc: "/vol/qlike.png",
-    next: [
-      "Use range-based variance from daily highs and lows, a less noisy target that is still free.",
-      "Transform the target for the tree models, which was only tried for the linear ones.",
-      "Repeat the test on other assets.",
-    ],
   },
   {
     slug: "behavioral-signals-cross-section",
@@ -381,6 +445,7 @@ export const studies: Study[] = [
     short: "Not so far. None of the four signals that could be tested was confirmed from 2005 to 2022.",
     chart: "Share of S&P 500 stock days with no price in the free source, by year. The missing names are mostly companies that were acquired, delisted or went bankrupt.",
     span: "18 years, plus a locked holdout from 2023",
+    minor: true,
     status: "In progress",
     updated: "2026-12-31",
     data: "Free data only: point-in-time S&P 500 membership rebuilt from the public change log, daily prices from Yahoo Finance, and Ken French factors. Development window 2005-01-03 to 2022, with a holdout from 2023-01-03 that the engine refuses to read.",

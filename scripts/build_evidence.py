@@ -3,7 +3,7 @@
 Every number comes from committed output of the study repositories. Point the script at local
 clones of them:
 
-    python scripts/build_evidence.py --alpha ../Alpha-Engine --vol ../options-vol-surface --sentinel ../sentinel
+    python scripts/build_evidence.py --alpha ../Alpha-Engine --vol ../options-vol-surface --sentinel ../sentinel --pipeline ../quanter-pipeline
 """
 import argparse
 import csv
@@ -16,7 +16,7 @@ import pandas as pd
 
 def main():
     p = argparse.ArgumentParser()
-    for name in ("alpha", "vol", "sentinel"):
+    for name in ("alpha", "vol", "sentinel", "pipeline"):
         p.add_argument(f"--{name}", required=True, type=pathlib.Path)
     a = p.parse_args()
 
@@ -55,6 +55,10 @@ def main():
     # sentinel: share of index member days with no price in the free source.
     with open(a.sentinel / "evidence/data_quality/data_quality_coverage_by_year.csv") as f:
         out["coverage"] = [[int(q["year"]), round(float(q["missing_frac"]), 4)] for q in csv.DictReader(f)]
+
+    # quanter-pipeline: the highest return pick in crypto against Bitcoin, on unseen data.
+    c = json.loads((a.pipeline / "studies/max_return/results.json").read_text())["crypto_main"]
+    out["chase"] = {"dates": c["dates"][::2], "pick": c["return"]["growth"][::2], "btc": c["Bitcoin"]["growth"][::2]}
 
     dst = pathlib.Path(__file__).resolve().parents[1] / "content/evidence.json"
     dst.write_text(json.dumps(out, separators=(",", ":")) + "\n")
